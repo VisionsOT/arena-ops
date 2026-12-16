@@ -133,9 +133,14 @@ public class ExperimentServiceImpl implements ExperimentService {
         }
 
         // 2) 幂等键：同参数不重复跑（除非 force）
-        String paramsJson = toJson(Map.of(
-                "matches", dto.getMatches(), "seed", dto.getSeed(),
-                "datasetVersion", datasetVersion, "epsilon", dto.getEpsilon()));
+        // 注意：参数 JSON 必须用固定 key 顺序（LinkedHashMap），否则 Map.of 的迭代顺序
+        // 会随 JVM 进程变化，导致 paramsHash 在重启后变化、幂等失效。
+        Map<String, Object> paramsMap = new LinkedHashMap<>();
+        paramsMap.put("matches", dto.getMatches());
+        paramsMap.put("seed", dto.getSeed());
+        paramsMap.put("datasetVersion", datasetVersion);
+        paramsMap.put("epsilon", dto.getEpsilon());
+        String paramsJson = toJson(paramsMap);
         String paramsHash = sha1(paramsJson);
         MatchExperiment existing = experimentMapper.findByKey(datasetVersion, algorithm, teamSplit, paramsHash);
         if (existing != null && "SUCCESS".equals(existing.getStatus()) && !Boolean.TRUE.equals(dto.getForce())) {
