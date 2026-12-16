@@ -70,6 +70,10 @@ sudo DB_PASS='换成强口令' bash deploy/deploy.sh init
 
 脚本会依次完成：环境检查 → 建表 → 导基础数据 → 导数据集 → 安装文件 → 建系统用户 → 装 systemd → 启动 → 健康检查。
 
+> 首次启动会由 DataInitializer 幂等创建 4 个默认账号（`admin/Admin@123` 等，见 README）。
+> 登录后请先改密，再把 `app.env` 里的 `ARENAOPS_INIT_DEFAULT_ACCOUNTS` 改为 `false` 并重启（可选）。
+> 已有旧库升级时，执行一次 `mysql -uarena -p arena_ops < sql/migrations/20261216_impl_updates.sql` 对齐新增列与配置行（全新安装不需要）。
+
 也可以用 Nginx 反代：
 
 ```bash
@@ -87,7 +91,7 @@ sudo nginx -t && sudo systemctl reload nginx
 | 2 | 建库 | `CREATE DATABASE arena_ops ... utf8mb4` | 字符集不是 utf8mb4 |
 | 3 | 导表 | `mysql ... < sql/schema.sql` | 顺序：先 schema 再数据 |
 | 4 | 导数据 | `mysql ... < sql/seed_core.sql`、`< sql/data/import_data.sql` | 忘了 `--default-character-set=utf8mb4` |
-| 5 | 改配置 | `sudo vim /opt/arena-ops/app.env` | 忘了 `chmod 600` |
+| 5 | 改配置 | `sudo vim /opt/arena-ops/app.env` | 忘了 `chmod 600`；首次部署保持 `ARENAOPS_INIT_DEFAULT_ACCOUNTS=true`，否则没有可登录账号 |
 | 6 | 启动 | `sudo systemctl restart arena-ops` | 端口被占用 / 内存不足 |
 | 7 | 看日志 | `tail -f /var/log/arena-ops/app.log` | 连不上库（host/口令/权限） |
 | 8 | 浏览器访问 | `http://IP/` 或 `http://IP:8080` | 安全组/防火墙没放行 |
