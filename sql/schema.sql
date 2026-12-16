@@ -471,6 +471,7 @@ CREATE TABLE `tournament` (
   `format`       VARCHAR(20) NOT NULL DEFAULT 'SWISS' COMMENT 'SWISS/ROUND_ROBIN/ELIMINATION',
   `total_rounds` INT         NOT NULL DEFAULT 5      COMMENT '总轮数',
   `status`       VARCHAR(20) NOT NULL DEFAULT 'ONGOING' COMMENT 'ONGOING/FINISHED',
+  `participants_json` JSON            DEFAULT NULL   COMMENT '参赛玩家 ID 列表（按种子顺序）',
   `created_by`   BIGINT               DEFAULT NULL   COMMENT '创建人',
   `created_at`   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),

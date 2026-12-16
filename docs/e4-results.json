@@ -1,0 +1,66 @@
+{
+    "tournamentId":  1,
+    "name":  "ArenaOps 公开赛 S1",
+    "status":  "FINISHED",
+    "participants":  32,
+    "rounds":  5,
+    "totalPairings":  80,
+    "nonByePairings":  80,
+    "uniquePairs":  80,
+    "duplicateRematches":  0,
+    "maxAbsSideBalance":  1,
+    "roundBoards":  [
+                        {
+                            "round":  1,
+                            "boards":  16
+                        },
+                        {
+                            "round":  2,
+                            "boards":  16
+                        },
+                        {
+                            "round":  3,
+                            "boards":  16
+                        },
+                        {
+                            "round":  4,
+                            "boards":  16
+                        },
+                        {
+                            "round":  5,
+                            "boards":  16
+                        }
+                    ],
+    "top3":  [
+                 {
+                     "rank":  1,
+                     "playerId":  9,
+                     "nickname":  "玩家009",
+                     "points":  5.0,
+                     "wins":  5,
+                     "losses":  0,
+                     "buchholz":  17.0,
+                     "sb":  17.0
+                 },
+                 {
+                     "rank":  2,
+                     "playerId":  33,
+                     "nickname":  "玩家033",
+                     "points":  5.0,
+                     "wins":  5,
+                     "losses":  0,
+                     "buchholz":  12.0,
+                     "sb":  12.0
+                 },
+                 {
+                     "rank":  3,
+                     "playerId":  71,
+                     "nickname":  "玩家071",
+                     "points":  4.0,
+                     "wins":  4,
+                     "losses":  1,
+                     "buchholz":  16.0,
+                     "sb":  11.0
+                 }
+             ]
+}

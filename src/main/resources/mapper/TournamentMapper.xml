@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.TournamentMapper">
+
+    <sql id="cols">
+        id, season_id, name, format, total_rounds, status, participants_json, created_by, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tournament (season_id, name, format, total_rounds, status, participants_json, created_by)
+        VALUES (#{seasonId}, #{name}, #{format}, #{totalRounds}, #{status}, #{participantsJson}, #{createdBy})
+    </insert>
+
+    <select id="findById" resultType="com.arenaops.entity.Tournament">
+        SELECT <include refid="cols"/> FROM tournament WHERE id = #{id}
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.Tournament">
+        SELECT <include refid="cols"/> FROM tournament ORDER BY id DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE tournament SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>
