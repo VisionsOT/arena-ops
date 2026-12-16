@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.GameMatchMapper">
+
+    <sql id="cols">
+        id, match_uid, mode, start_time, duration_sec, winning_team,
+        avg_mmr, mmr_gap, quality_score, anomaly_flag, dataset_version, created_at
+    </sql>
+
+    <select id="page" resultType="com.arenaops.entity.GameMatch">
+        SELECT <include refid="cols"/> FROM game_match
+        <where>
+            <if test="mode != null and mode != ''">
+                AND mode = #{mode}
+            </if>
+            <if test="from != null">
+                AND start_time &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND start_time &lt;= #{to}
+            </if>
+            <if test="anomaly != null">
+                AND anomaly_flag = #{anomaly}
+            </if>
+            <if test="minQuality != null">
+                AND quality_score &gt;= #{minQuality}
+            </if>
+        </where>
+        ORDER BY start_time DESC, id DESC
+    </select>
+
+    <select id="findById" resultType="com.arenaops.entity.GameMatch">
+        SELECT <include refid="cols"/> FROM game_match WHERE id = #{id}
+    </select>
+
+    <select id="findPlayers" resultType="com.arenaops.entity.MatchPlayer">
+        SELECT id, match_id, player_id, team, role_name, hero_id, result, kills, deaths,
+               assists, accuracy, apm, damage, gold, event_count
+        FROM match_player
+        WHERE match_id = #{matchId}
+        ORDER BY team ASC, id ASC
+    </select>
+
+    <select id="findRecentByPlayer" resultType="com.arenaops.entity.MatchPlayer">
+        SELECT mp.id, mp.match_id, mp.player_id, mp.team, mp.role_name, mp.hero_id,
+               mp.result, mp.kills, mp.deaths, mp.assists, mp.accuracy, mp.apm,
+               mp.damage, mp.gold, mp.event_count
+        FROM match_player mp
+        JOIN game_match gm ON gm.id = mp.match_id
+        WHERE mp.player_id = #{playerId}
+        ORDER BY gm.start_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findMatchTime" resultType="java.time.LocalDateTime">
+        SELECT start_time FROM game_match WHERE id = #{matchId}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(1) FROM game_match
+    </select>
+
+</mapper>

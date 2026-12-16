@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.PlayerMapper">
+
+    <sql id="cols">
+        id, game_uid, nickname, region, level, mmr, mmr_sigma, matches_played,
+        win_count, report_count_30d, status, banned_until, last_active_at,
+        dataset_version, created_at, updated_at
+    </sql>
+
+    <select id="page" resultType="com.arenaops.entity.Player">
+        SELECT <include refid="cols"/> FROM player
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (nickname LIKE CONCAT('%', #{keyword}, '%')
+                     OR game_uid LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="region != null and region != ''">
+                AND region = #{region}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="minMmr != null">
+                AND mmr &gt;= #{minMmr}
+            </if>
+            <if test="maxMmr != null">
+                AND mmr &lt;= #{maxMmr}
+            </if>
+        </where>
+        ORDER BY mmr DESC, id ASC
+    </select>
+
+    <select id="findById" resultType="com.arenaops.entity.Player">
+        SELECT <include refid="cols"/> FROM player WHERE id = #{id}
+    </select>
+
+    <select id="findByGameUid" resultType="com.arenaops.entity.Player">
+        SELECT <include refid="cols"/> FROM player WHERE game_uid = #{gameUid}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE player
+        SET status = #{status}, banned_until = #{bannedUntil}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateMmr">
+        UPDATE player
+        SET mmr = #{mmr}, mmr_sigma = #{sigma},
+            matches_played = #{matchesPlayed}, win_count = #{winCount}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findAllForSimulation" resultType="com.arenaops.entity.Player">
+        SELECT id, game_uid, nickname, mmr, mmr_sigma, matches_played, win_count, status,
+               dataset_version
+        FROM player
+        WHERE status = 1
+        <if test="datasetVersion != null and datasetVersion != ''">
+            AND dataset_version = #{datasetVersion}
+        </if>
+        ORDER BY id ASC
+    </select>
+
+    <!-- 评测专用：真实技能真值。业务接口不提供访问路径。 -->
+    <select id="findGroundTruth" resultType="map">
+        SELECT player_id AS playerId, true_mmr AS trueMmr, cheat_type AS cheatType
+        FROM player_ground_truth
+        <if test="datasetVersion != null and datasetVersion != ''">
+            WHERE dataset_version = #{datasetVersion}
+        </if>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(1) FROM player
+    </select>
+
+</mapper>

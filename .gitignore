@@ -1,0 +1,40 @@
+# ---- 构建产物 ----
+target/
+*.jar.original
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- 本地运行时（免安装 MySQL 等，不入库）----
+.runtime/
+runtime/
+
+# ---- 数据文件：由 tools/gen_dataset.py 可重生成，不入库 ----
+sql/data/*.csv
+sql/data/manifest.json
+sql/seed_full.sql
+sql/seed_full.sql.gz
+!sql/data/.gitkeep
+
+# ---- 日志 ----
+logs/
+*.log
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+
+# ---- 本地配置（含口令，绝不入库）----
+application-local.yml
+app.env
+*.env
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/

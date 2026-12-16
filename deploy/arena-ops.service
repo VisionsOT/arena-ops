@@ -1,0 +1,26 @@
+[Unit]
+Description=ArenaOps Game Ops Platform
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=arena
+Group=arena
+WorkingDirectory=/opt/arena-ops
+EnvironmentFile=/opt/arena-ops/app.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -XX:+UseG1GC -jar /opt/arena-ops/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/arena-ops/app.log
+StandardError=append:/var/log/arena-ops/app.log
+
+# 基本加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/arena-ops /var/log/arena-ops
+
+[Install]
+WantedBy=multi-user.target

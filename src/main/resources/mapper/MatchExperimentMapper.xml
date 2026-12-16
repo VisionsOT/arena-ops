@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.MatchExperimentMapper">
+
+    <sql id="cols">
+        id, name, dataset_version, algorithm, team_split, params_json, params_hash,
+        status, error_msg, match_count, started_at, finished_at, created_by, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO match_experiment
+            (name, dataset_version, algorithm, team_split, params_json, params_hash,
+             status, match_count, started_at, created_by)
+        VALUES
+            (#{name}, #{datasetVersion}, #{algorithm}, #{teamSplit}, #{paramsJson}, #{paramsHash},
+             #{status}, #{matchCount}, #{startedAt}, #{createdBy})
+    </insert>
+
+    <update id="updateResult">
+        UPDATE match_experiment
+        SET status = #{status}, error_msg = #{errorMsg},
+            match_count = #{matchCount}, finished_at = #{finishedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" resultType="com.arenaops.entity.MatchExperiment">
+        SELECT <include refid="cols"/> FROM match_experiment WHERE id = #{id}
+    </select>
+
+    <select id="findByKey" resultType="com.arenaops.entity.MatchExperiment">
+        SELECT <include refid="cols"/> FROM match_experiment
+        WHERE dataset_version = #{datasetVersion}
+          AND algorithm = #{algorithm}
+          AND team_split = #{teamSplit}
+          AND params_hash = #{paramsHash}
+        LIMIT 1
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.MatchExperiment">
+        SELECT <include refid="cols"/> FROM match_experiment
+        <where>
+            <if test="algorithm != null and algorithm != ''">
+                AND algorithm = #{algorithm}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <delete id="deleteMetrics">
+        DELETE FROM match_experiment_metric WHERE experiment_id = #{experimentId}
+    </delete>
+
+    <insert id="insertMetrics">
+        INSERT INTO match_experiment_metric (experiment_id, metric_name, metric_value, extra_json)
+        VALUES
+        <foreach collection="list" item="m" separator=",">
+            (#{m.experimentId}, #{m.metricName}, #{m.metricValue}, #{m.extraJson})
+        </foreach>
+    </insert>
+
+    <select id="findMetrics" resultType="com.arenaops.entity.MatchExperimentMetric">
+        SELECT id, experiment_id, metric_name, metric_value, extra_json
+        FROM match_experiment_metric
+        WHERE experiment_id = #{experimentId}
+        ORDER BY id ASC
+    </select>
+
+    <update id="markStale">
+        UPDATE match_experiment
+        SET status = 'STALE'
+        WHERE dataset_version &lt;&gt; #{datasetVersion} AND status = 'SUCCESS'
+    </update>
+
+</mapper>
