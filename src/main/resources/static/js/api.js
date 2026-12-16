@@ -74,41 +74,41 @@
     };
 
     window.ArenaPalette = {
-        primary: '#1f6b58',
-        accent: '#c26b31',
-        blue: '#476a8a',
-        danger: '#b3402f',
-        success: '#2f7d5b',
-        gold: '#b78a2e',
-        muted: '#8a948d'
+        primary: '#6eb596',
+        accent: '#d08a5a',
+        blue: '#6f93b8',
+        danger: '#d06a5c',
+        success: '#5fa885',
+        gold: '#c9a86a',
+        muted: '#7e8e84'
     };
 
     if (window.echarts) {
         window.echarts.registerTheme('arena', {
-            color: ['#1f6b58', '#c26b31', '#476a8a', '#9a6b43', '#6f8f5a', '#b3402f'],
+            color: ['#6eb596', '#d08a5a', '#6f93b8', '#c9a86a', '#8aa37a', '#d06a5c'],
             backgroundColor: 'transparent',
             textStyle: {
                 fontFamily: '"Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif',
-                color: '#3d463f'
+                color: '#bcc7bf'
             },
-            legend: {textStyle: {color: '#3d463f', fontSize: 12}},
+            legend: {textStyle: {color: '#a8b5ac', fontSize: 12}},
             tooltip: {
-                backgroundColor: '#16211c',
-                borderColor: '#16211c',
-                borderWidth: 0,
-                textStyle: {color: '#f3efe4', fontSize: 12}
+                backgroundColor: '#0a0f0d',
+                borderColor: '#2a3830',
+                borderWidth: 1,
+                textStyle: {color: '#e9e4d6', fontSize: 12}
             },
             categoryAxis: {
-                axisLine: {lineStyle: {color: '#c9c2b3'}},
-                axisTick: {lineStyle: {color: '#c9c2b3'}},
-                axisLabel: {color: '#6f776f', fontSize: 11},
+                axisLine: {lineStyle: {color: '#3a4a41'}},
+                axisTick: {lineStyle: {color: '#3a4a41'}},
+                axisLabel: {color: '#819087', fontSize: 11},
                 splitLine: {show: false}
             },
             valueAxis: {
                 axisLine: {show: false},
                 axisTick: {show: false},
-                axisLabel: {color: '#6f776f', fontSize: 11},
-                splitLine: {lineStyle: {color: '#e6e1d6'}}
+                axisLabel: {color: '#819087', fontSize: 11},
+                splitLine: {lineStyle: {color: '#202c25'}}
             }
         });
     }
