@@ -27,13 +27,15 @@ CREATE TABLE `sys_user` (
   `status`        TINYINT      NOT NULL DEFAULT 1      COMMENT '1 启用 0 禁用',
   `phone`         VARCHAR(20)           DEFAULT NULL   COMMENT '手机号',
   `email`         VARCHAR(64)           DEFAULT NULL   COMMENT '邮箱',
+  `player_id`     BIGINT                DEFAULT NULL   COMMENT '关联玩家 ID（PLAYER 角色用于我的战绩/申诉/通知）',
   `last_login_at` DATETIME              DEFAULT NULL   COMMENT '最近登录时间',
   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_username` (`username`),
   KEY `idx_role` (`role`),
-  KEY `idx_status` (`status`)
+  KEY `idx_status` (`status`),
+  KEY `idx_user_player` (`player_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台账号表';
 
 -- ---------------------------------------------------------------------

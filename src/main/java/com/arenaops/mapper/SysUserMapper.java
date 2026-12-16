@@ -11,6 +11,10 @@ public interface SysUserMapper {
 
     SysUser findByUsername(@Param("username") String username);
 
+    SysUser findByPlayerId(@Param("playerId") Long playerId);
+
+    int updatePlayerId(@Param("id") Long id, @Param("playerId") Long playerId);
+
     int countByUsername(@Param("username") String username);
 
     int insert(SysUser user);

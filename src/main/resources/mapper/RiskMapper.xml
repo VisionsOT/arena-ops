@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.RiskMapper">
+
+    <select id="findPlayers" resultType="com.arenaops.entity.Player">
+        SELECT id, game_uid, nickname, region, level, mmr, mmr_sigma, matches_played,
+               win_count, report_count_30d, status, banned_until, last_active_at,
+               dataset_version, created_at, updated_at
+        FROM player
+        <where>
+            <if test="datasetVersion != null and datasetVersion != ''">
+                AND dataset_version = #{datasetVersion}
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <select id="findMatchRows" resultType="com.arenaops.dto.RiskMatchRow">
+        SELECT mp.player_id AS playerId,
+               gm.start_time AS startTime,
+               mp.match_id AS matchId,
+               mp.result AS result,
+               mp.accuracy AS accuracy,
+               mp.apm AS apm,
+               mp.event_count AS eventCount,
+               mp.deaths AS deaths,
+               mp.damage AS damage
+        FROM match_player mp
+        JOIN game_match gm ON gm.id = mp.match_id
+        <where>
+            <if test="datasetVersion != null and datasetVersion != ''">
+                AND gm.dataset_version = #{datasetVersion}
+            </if>
+        </where>
+        ORDER BY mp.player_id ASC, gm.start_time ASC, mp.match_id ASC
+    </select>
+
+    <select id="findLatestMatchTime" resultType="java.time.LocalDateTime">
+        SELECT MAX(start_time) FROM game_match
+        <where>
+            <if test="datasetVersion != null and datasetVersion != ''">
+                AND dataset_version = #{datasetVersion}
+            </if>
+        </where>
+    </select>
+
+    <select id="findLatestDatasetVersion" resultType="java.lang.String">
+        SELECT dataset_version FROM game_match
+        WHERE dataset_version IS NOT NULL
+        ORDER BY start_time DESC
+        LIMIT 1
+    </select>
+
+</mapper>

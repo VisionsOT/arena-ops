@@ -18,6 +18,8 @@ public class SysUser {
     private Integer status;
     private String phone;
     private String email;
+    /** 关联玩家 ID（PLAYER 角色）：用于我的战绩 / 我的处罚 / 通知 */
+    private Long playerId;
     private LocalDateTime lastLoginAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

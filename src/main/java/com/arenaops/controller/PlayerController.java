@@ -7,8 +7,10 @@ import com.arenaops.common.Result;
 import com.arenaops.dto.BanDTO;
 import com.arenaops.dto.StatusDTO;
 import com.arenaops.service.PlayerService;
+import com.arenaops.service.PunishmentService;
 import com.arenaops.vo.PlayerMatchVO;
 import com.arenaops.vo.PlayerVO;
+import com.arenaops.vo.PunishmentVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +36,7 @@ import java.util.List;
 public class PlayerController {
 
     private final PlayerService playerService;
+    private final PunishmentService punishmentService;
 
     /**
      * 玩家分页：关键词 / 区服 / 状态 / MMR 区间；sort=mmr|matchesPlayed|... order=asc|desc。
@@ -72,6 +75,17 @@ public class PlayerController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "20") int limit) {
         return Result.ok(playerService.matches(id, limit));
+    }
+
+    /**
+     * 玩家处罚记录（履约/风控查看）。
+     */
+    @GetMapping("/{id}/punishments")
+    @RequireRole({"ADMIN", "ANALYST", "OPERATOR"})
+    public Result<List<PunishmentVO>> punishments(@PathVariable Long id) {
+        // 校验玩家存在（不存在返回 404）
+        playerService.detail(id);
+        return Result.ok(punishmentService.listByPlayer(id));
     }
 
     /**

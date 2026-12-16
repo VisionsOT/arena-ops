@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.TicketMapper">
+
+    <sql id="cols">
+        id, type, title, content, player_id, target_player_id, match_id, punishment_id,
+        priority, status, assignee_id, first_reviewer_id, reviewer_id, reply,
+        resolved_at, created_at, updated_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ticket (type, title, content, player_id, target_player_id, match_id,
+                            punishment_id, priority, status, first_reviewer_id)
+        VALUES (#{type}, #{title}, #{content}, #{playerId}, #{targetPlayerId}, #{matchId},
+                #{punishmentId}, #{priority}, #{status}, #{firstReviewerId})
+    </insert>
+
+    <select id="findById" resultType="com.arenaops.entity.Ticket">
+        SELECT <include refid="cols"/> FROM ticket WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="com.arenaops.entity.Ticket">
+        SELECT <include refid="cols"/> FROM ticket WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.Ticket">
+        SELECT <include refid="cols"/> FROM ticket
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="playerId != null">
+                AND player_id = #{playerId}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <update id="updateAssign">
+        UPDATE ticket SET assignee_id = #{assigneeId}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateResult">
+        UPDATE ticket
+        SET status = #{status}, reply = #{reply}, reviewer_id = #{reviewerId},
+            resolved_at = #{resolvedAt}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

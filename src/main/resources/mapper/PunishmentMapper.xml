@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.PunishmentMapper">
+
+    <sql id="cols">
+        id, player_id, type, reason, start_at, end_at, status, risk_task_id,
+        operator_id, revoked_by, revoked_at, revoke_reason, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO punishment (player_id, type, reason, start_at, end_at, status,
+                                risk_task_id, operator_id)
+        VALUES (#{playerId}, #{type}, #{reason}, #{startAt}, #{endAt}, #{status},
+                #{riskTaskId}, #{operatorId})
+    </insert>
+
+    <select id="findById" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment
+        <where>
+            <if test="playerId != null">
+                AND player_id = #{playerId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="findByPlayer" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment
+        WHERE player_id = #{playerId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="findActiveByPlayer" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment
+        WHERE player_id = #{playerId} AND status = 'ACTIVE'
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <update id="revoke">
+        UPDATE punishment
+        SET status = 'REVOKED', revoked_by = #{revokedBy}, revoked_at = #{revokedAt},
+            revoke_reason = #{revokeReason}
+        WHERE id = #{id} AND status = 'ACTIVE'
+    </update>
+
+    <update id="expireOverdue">
+        UPDATE punishment SET status = 'EXPIRED'
+        WHERE status = 'ACTIVE' AND end_at IS NOT NULL AND end_at &lt;= #{now}
+    </update>
+
+    <select id="findOverdueBans" resultType="com.arenaops.entity.Punishment">
+        SELECT <include refid="cols"/> FROM punishment
+        WHERE status = 'ACTIVE' AND type = 'BAN' AND end_at IS NOT NULL AND end_at &lt;= #{now}
+    </select>
+
+</mapper>

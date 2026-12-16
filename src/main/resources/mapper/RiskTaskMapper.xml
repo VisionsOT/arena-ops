@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.RiskTaskMapper">
+
+    <sql id="cols">
+        id, player_id, rule_code, score, model_type, features_json, evidence_json,
+        status, handled_by, handled_at, handle_reason, punishment_id, dataset_version, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO risk_task (player_id, rule_code, score, model_type, features_json,
+                               evidence_json, status, dataset_version)
+        VALUES (#{playerId}, #{ruleCode}, #{score}, #{modelType}, #{featuresJson},
+                #{evidenceJson}, #{status}, #{datasetVersion})
+    </insert>
+
+    <select id="findById" resultType="com.arenaops.entity.RiskTask">
+        SELECT <include refid="cols"/> FROM risk_task WHERE id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultType="com.arenaops.entity.RiskTask">
+        SELECT <include refid="cols"/> FROM risk_task WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.RiskTask">
+        SELECT <include refid="cols"/> FROM risk_task
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="modelType != null and modelType != ''">
+                AND model_type = #{modelType}
+            </if>
+            <if test="minScore != null">
+                AND score &gt;= #{minScore}
+            </if>
+            <if test="playerId != null">
+                AND player_id = #{playerId}
+            </if>
+        </where>
+        ORDER BY score DESC, id DESC
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(1) FROM risk_task
+        WHERE player_id = #{playerId}
+          AND status = 'PENDING'
+          AND model_type = #{modelType}
+          <if test="datasetVersion != null and datasetVersion != ''">
+              AND dataset_version = #{datasetVersion}
+          </if>
+    </select>
+
+    <update id="updateConfirm">
+        UPDATE risk_task
+        SET status = 'CONFIRMED', handled_by = #{handledBy}, handled_at = #{handledAt},
+            handle_reason = #{handleReason}, punishment_id = #{punishmentId}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="updateReject">
+        UPDATE risk_task
+        SET status = 'REJECTED', handled_by = #{handledBy}, handled_at = #{handledAt},
+            handle_reason = #{handleReason}
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="expirePendingBefore">
+        UPDATE risk_task SET status = 'EXPIRED'
+        WHERE status = 'PENDING' AND created_at &lt; #{before}
+    </update>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(1) FROM risk_task WHERE status = #{status}
+    </select>
+
+</mapper>

@@ -1,6 +1,9 @@
 package com.arenaops.service.impl;
 
 import com.arenaops.algo.matching.EloModel;
+import com.arenaops.algo.risk.LogisticModel;
+import com.arenaops.algo.risk.RiskFeatures;
+import com.arenaops.algo.risk.ScoreRule;
 import com.arenaops.algo.matching.EloNearestMatcher;
 import com.arenaops.algo.matching.GlickoModel;
 import com.arenaops.algo.matching.MatchSimulator;
@@ -16,13 +19,19 @@ import com.arenaops.common.BusinessException;
 import com.arenaops.common.ErrorCode;
 import com.arenaops.common.UserContext;
 import com.arenaops.dto.MatchExperimentDTO;
+import com.arenaops.dto.RiskDataset;
 import com.arenaops.entity.MatchExperiment;
 import com.arenaops.entity.MatchExperimentMetric;
 import com.arenaops.entity.Player;
 import com.arenaops.mapper.MatchExperimentMapper;
 import com.arenaops.mapper.PlayerMapper;
+import com.arenaops.mapper.RiskTaskMapper;
 import com.arenaops.service.ExperimentService;
+import com.arenaops.service.RiskFeatureLoader;
+import com.arenaops.service.RiskModelSupport;
 import com.arenaops.vo.ExperimentVO;
+import com.arenaops.vo.RiskRecalibrateVO;
+import com.arenaops.vo.RiskStatsVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +62,9 @@ public class ExperimentServiceImpl implements ExperimentService {
 
     private final PlayerMapper playerMapper;
     private final MatchExperimentMapper experimentMapper;
+    private final RiskFeatureLoader riskFeatureLoader;
+    private final RiskModelSupport riskModelSupport;
+    private final RiskTaskMapper riskTaskMapper;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -251,6 +263,232 @@ public class ExperimentServiceImpl implements ExperimentService {
             }
         }
         return list;
+    }
+
+    // ================= E2 风控评测（真值只允许在本服务装载） =================
+
+    @Override
+    public RiskStatsVO riskStats(String datasetVersion) {
+        RiskDataset ds = riskFeatureLoader.load(datasetVersion);
+        Map<Long, String> labels = loadLabels(ds.getDatasetVersion());
+        int n = ds.getFeatures().size();
+        boolean[] y = new boolean[n];
+        int positive = 0;
+        for (int i = 0; i < n; i++) {
+            String t = labels.get(ds.getFeatures().get(i).getPlayerId());
+            y[i] = t != null && !t.isEmpty();
+            if (y[i]) {
+                positive++;
+            }
+        }
+        RiskStatsVO vo = new RiskStatsVO();
+        vo.setDatasetVersion(ds.getDatasetVersion());
+        vo.setTotal(n);
+        vo.setPositive(positive);
+        vo.setNegative(n - positive);
+        vo.setManualConfirmed(riskTaskMapper.countByStatus("CONFIRMED"));
+        vo.setManualRejected(riskTaskMapper.countByStatus("REJECTED"));
+
+        List<ScoreRule> rules = riskModelSupport.scoreRules();
+        LogisticModel logistic = riskModelSupport.logisticModel();
+        String[] models = {RiskModelSupport.MODEL_RULE, RiskModelSupport.MODEL_WEIGHTED,
+                RiskModelSupport.MODEL_LOGISTIC};
+        for (String model : models) {
+            double threshold = riskModelSupport.threshold(model);
+            double[] scores = new double[n];
+            for (int i = 0; i < n; i++) {
+                scores[i] = riskModelSupport.score(model, ds.getFeatures().get(i), rules, logistic, threshold)
+                        .getScore();
+            }
+            boolean[] pred = new boolean[n];
+            for (int i = 0; i < n; i++) {
+                pred[i] = scores[i] >= threshold;
+            }
+            RiskStatsVO.ModelStat stat = new RiskStatsVO.ModelStat();
+            stat.setModel(model);
+            stat.setThreshold(threshold);
+            stat.setConfusion(confusion(pred, y));
+            stat.setTypeRecall(typeRecall(ds, labels, pred));
+            stat.setCurve(thresholdCurve(scores, y));
+            stat.setAuc(auc(scores, y));
+            vo.getModels().add(stat);
+        }
+        return vo;
+    }
+
+    @Override
+    public List<RiskRecalibrateVO> recalibrateRisk(String model) {
+        List<String> targets = new ArrayList<>();
+        if (model == null || model.trim().isEmpty()) {
+            targets.add(RiskModelSupport.MODEL_WEIGHTED);
+            targets.add(RiskModelSupport.MODEL_LOGISTIC);
+        } else {
+            String m = riskModelSupport.normalizeModel(model);
+            if (RiskModelSupport.MODEL_RULE.equals(m)) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "规则基线按定义触发，不使用阈值校准");
+            }
+            targets.add(m);
+        }
+        RiskDataset ds = riskFeatureLoader.load(null);
+        Map<Long, String> labels = loadLabels(ds.getDatasetVersion());
+        int n = ds.getFeatures().size();
+        boolean[] y = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            String t = labels.get(ds.getFeatures().get(i).getPlayerId());
+            y[i] = t != null && !t.isEmpty();
+        }
+        List<ScoreRule> rules = riskModelSupport.scoreRules();
+        LogisticModel logistic = riskModelSupport.logisticModel();
+        List<RiskRecalibrateVO> out = new ArrayList<>();
+        for (String target : targets) {
+            double[] scores = new double[n];
+            for (int i = 0; i < n; i++) {
+                scores[i] = riskModelSupport.score(target, ds.getFeatures().get(i), rules, logistic, 0.0)
+                        .getScore();
+            }
+            int bestTh = 30;
+            RiskStatsVO.Confusion best = null;
+            for (int th = 30; th <= 90; th += 5) {
+                boolean[] pred = new boolean[n];
+                for (int i = 0; i < n; i++) {
+                    pred[i] = scores[i] >= th;
+                }
+                RiskStatsVO.Confusion c = confusion(pred, y);
+                if (best == null || c.getF1() > best.getF1() + 1e-12
+                        || (Math.abs(c.getF1() - best.getF1()) <= 1e-12 && c.getPrecision() > best.getPrecision())) {
+                    best = c;
+                    bestTh = th;
+                }
+            }
+            double old = riskModelSupport.threshold(target);
+            boolean changed = Math.abs(old - bestTh) > 1e-9;
+            if (changed) {
+                riskModelSupport.updateThreshold(target, bestTh, UserContext.userId());
+            }
+            RiskRecalibrateVO vo = new RiskRecalibrateVO();
+            vo.setModel(target);
+            vo.setDatasetVersion(ds.getDatasetVersion());
+            vo.setThreshold(bestTh);
+            vo.setF1(round4(best.getF1()));
+            vo.setPrecision(round4(best.getPrecision()));
+            vo.setRecall(round4(best.getRecall()));
+            vo.setUpdated(changed);
+            out.add(vo);
+            log.info("风控阈值校准 model={} old={} new={} f1={}", target, old, bestTh, best.getF1());
+        }
+        return out;
+    }
+
+    private Map<Long, String> loadLabels(String datasetVersion) {
+        List<Map<String, Object>> rows = playerMapper.findGroundTruth(datasetVersion);
+        Map<Long, String> labels = new HashMap<>();
+        for (Map<String, Object> row : rows) {
+            Object pid = row.get("playerId");
+            Object ct = row.get("cheatType");
+            if (pid != null) {
+                labels.put(((Number) pid).longValue(), ct == null ? null : String.valueOf(ct));
+            }
+        }
+        return labels;
+    }
+
+    private RiskStatsVO.Confusion confusion(boolean[] pred, boolean[] y) {
+        int tp = 0, fp = 0, fn = 0, tn = 0;
+        for (int i = 0; i < y.length; i++) {
+            if (pred[i] && y[i]) {
+                tp++;
+            } else if (pred[i]) {
+                fp++;
+            } else if (y[i]) {
+                fn++;
+            } else {
+                tn++;
+            }
+        }
+        RiskStatsVO.Confusion c = new RiskStatsVO.Confusion();
+        c.setTp(tp);
+        c.setFp(fp);
+        c.setFn(fn);
+        c.setTn(tn);
+        double precision = tp + fp == 0 ? 0.0 : (double) tp / (tp + fp);
+        double recall = tp + fn == 0 ? 0.0 : (double) tp / (tp + fn);
+        double f1 = precision + recall == 0 ? 0.0 : 2 * precision * recall / (precision + recall);
+        c.setPrecision(round4(precision));
+        c.setRecall(round4(recall));
+        c.setF1(round4(f1));
+        return c;
+    }
+
+    private Map<String, Double> typeRecall(RiskDataset ds, Map<Long, String> labels, boolean[] pred) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (String type : new String[]{"AIMBOT", "SUBTLE", "ACTOR"}) {
+            int total = 0;
+            int hit = 0;
+            for (int i = 0; i < ds.getFeatures().size(); i++) {
+                String label = labels.get(ds.getFeatures().get(i).getPlayerId());
+                if (type.equals(label)) {
+                    total++;
+                    if (pred[i]) {
+                        hit++;
+                    }
+                }
+            }
+            out.put(type, total == 0 ? 0.0 : round4((double) hit / total));
+        }
+        return out;
+    }
+
+    private List<RiskStatsVO.ThresholdPoint> thresholdCurve(double[] scores, boolean[] y) {
+        List<RiskStatsVO.ThresholdPoint> curve = new ArrayList<>();
+        for (int th = 30; th <= 90; th += 5) {
+            boolean[] pred = new boolean[y.length];
+            for (int i = 0; i < y.length; i++) {
+                pred[i] = scores[i] >= th;
+            }
+            RiskStatsVO.Confusion c = confusion(pred, y);
+            RiskStatsVO.ThresholdPoint p = new RiskStatsVO.ThresholdPoint();
+            p.setThreshold(th);
+            p.setPrecision(c.getPrecision());
+            p.setRecall(c.getRecall());
+            p.setF1(c.getF1());
+            curve.add(p);
+        }
+        return curve;
+    }
+
+    private double auc(double[] scores, boolean[] y) {
+        int pos = 0, neg = 0;
+        for (boolean b : y) {
+            if (b) {
+                pos++;
+            } else {
+                neg++;
+            }
+        }
+        if (pos == 0 || neg == 0) {
+            return 0.5;
+        }
+        double sum = 0.0;
+        for (int i = 0; i < y.length; i++) {
+            if (!y[i]) {
+                continue;
+            }
+            for (int j = 0; j < y.length; j++) {
+                if (y[j]) {
+                    continue;
+                }
+                if (scores[i] > scores[j]) {
+                    sum += 1.0;
+                } else if (scores[i] == scores[j]) {
+                    sum += 0.5;
+                }
+            }
+        }
+        return sum / ((double) pos * neg);
+    }
+
+    private double round4(double v) {
+        return Math.round(v * 10000.0) / 10000.0;
     }
 
     private String toJson(Object o) {

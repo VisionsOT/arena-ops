@@ -2,6 +2,8 @@ package com.arenaops.service;
 
 import com.arenaops.dto.MatchExperimentDTO;
 import com.arenaops.vo.ExperimentVO;
+import com.arenaops.vo.RiskRecalibrateVO;
+import com.arenaops.vo.RiskStatsVO;
 
 import java.util.List;
 
@@ -18,4 +20,10 @@ public interface ExperimentService {
 
     /** 对照：把若干实验的指标拼成一张表 */
     List<ExperimentVO> compare(String ids);
+
+    /** E2 风控评测：真值标签仅在本服务中装载（混淆矩阵 / 分型召回 / 阈值曲线） */
+    RiskStatsVO riskStats(String datasetVersion);
+
+    /** 阈值校准（幂等）：model 为空时同时校准 WEIGHTED 与 LOGISTIC */
+    List<RiskRecalibrateVO> recalibrateRisk(String model);
 }

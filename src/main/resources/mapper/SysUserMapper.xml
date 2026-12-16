@@ -4,7 +4,7 @@
 <mapper namespace="com.arenaops.mapper.SysUserMapper">
 
     <sql id="cols">
-        id, username, password, nickname, role, status, phone, email,
+        id, username, password, nickname, role, status, phone, email, player_id,
         last_login_at, created_at, updated_at
     </sql>
 
@@ -21,9 +21,17 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO sys_user (username, password, nickname, role, status, phone, email)
-        VALUES (#{username}, #{password}, #{nickname}, #{role}, #{status}, #{phone}, #{email})
+        INSERT INTO sys_user (username, password, nickname, role, status, phone, email, player_id)
+        VALUES (#{username}, #{password}, #{nickname}, #{role}, #{status}, #{phone}, #{email}, #{playerId})
     </insert>
+
+    <select id="findByPlayerId" resultType="com.arenaops.entity.SysUser">
+        SELECT <include refid="cols"/> FROM sys_user WHERE player_id = #{playerId} LIMIT 1
+    </select>
+
+    <update id="updatePlayerId">
+        UPDATE sys_user SET player_id = #{playerId} WHERE id = #{id}
+    </update>
 
     <update id="updateProfile">
         UPDATE sys_user

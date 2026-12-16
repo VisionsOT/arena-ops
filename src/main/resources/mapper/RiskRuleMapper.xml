@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.RiskRuleMapper">
+
+    <sql id="cols">
+        id, rule_code, feature_name, weight, threshold, score_cap, enabled,
+        description, updated_by, updated_at
+    </sql>
+
+    <select id="findAll" resultType="com.arenaops.entity.RiskRule">
+        SELECT <include refid="cols"/> FROM risk_rule ORDER BY id ASC
+    </select>
+
+    <select id="findByCode" resultType="com.arenaops.entity.RiskRule">
+        SELECT <include refid="cols"/> FROM risk_rule WHERE rule_code = #{ruleCode}
+    </select>
+
+    <select id="findById" resultType="com.arenaops.entity.RiskRule">
+        SELECT <include refid="cols"/> FROM risk_rule WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO risk_rule (rule_code, feature_name, weight, threshold, score_cap, enabled,
+                               description, updated_by)
+        VALUES (#{ruleCode}, #{featureName}, #{weight}, #{threshold}, #{scoreCap}, #{enabled},
+                #{description}, #{updatedBy})
+    </insert>
+
+    <update id="updateRule">
+        UPDATE risk_rule
+        SET weight = #{weight}, threshold = #{threshold}, score_cap = #{scoreCap},
+            enabled = #{enabled}, description = #{description}, updated_by = #{updatedBy},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateThresholdByCode">
+        UPDATE risk_rule
+        SET threshold = #{threshold}, updated_by = #{updatedBy}, updated_at = NOW()
+        WHERE rule_code = #{ruleCode}
+    </update>
+
+</mapper>

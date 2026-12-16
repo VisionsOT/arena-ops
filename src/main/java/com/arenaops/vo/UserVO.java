@@ -18,6 +18,8 @@ public class UserVO {
     private Integer status;
     private String phone;
     private String email;
+    /** 关联玩家 ID（仅 PLAYER 角色有值） */
+    private Long playerId;
     private LocalDateTime lastLoginAt;
     private LocalDateTime createdAt;
 
@@ -33,6 +35,7 @@ public class UserVO {
         vo.status = u.getStatus();
         vo.phone = u.getPhone();
         vo.email = u.getEmail();
+        vo.playerId = u.getPlayerId();
         vo.lastLoginAt = u.getLastLoginAt();
         vo.createdAt = u.getCreatedAt();
         return vo;
