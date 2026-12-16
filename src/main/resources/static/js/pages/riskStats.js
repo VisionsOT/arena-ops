@@ -23,8 +23,8 @@ window.RiskStatsPage = {
                     <el-descriptions-item label="作弊样本 / 正常样本">
                         {{ stats.positive }} / {{ stats.negative }}
                     </el-descriptions-item>
-                    <el-descriptions-item label="人工确认 / 驳回">
-                        {{ stats.manualConfirmed }} / {{ stats.manualRejected }}
+                    <el-descriptions-item label="人工标注生效 / 确认 / 驳回">
+                        {{ stats.manualLabels || 0 }} / {{ stats.manualConfirmed }} / {{ stats.manualRejected }}
                     </el-descriptions-item>
                 </el-descriptions>
                 <el-table :data="modelRows" size="small" v-loading="loading">

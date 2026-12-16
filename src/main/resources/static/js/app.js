@@ -26,6 +26,7 @@
                             </el-badge>
                             <span>{{ user.nickname }}</span>
                             <el-tag size="small" :type="roleTagType(user.role)">{{ roleLabel(user.role) }}</el-tag>
+                            <el-button link type="primary" @click="openPassword">修改密码</el-button>
                             <el-button link type="primary" @click="logout">退出登录</el-button>
                         </div>
                     </el-header>
@@ -33,6 +34,25 @@
                         <router-view :key="$route.fullPath"/>
                     </el-main>
                 </el-container>
+
+                <el-dialog v-model="pwVisible" title="修改密码" width="420px">
+                    <el-form :model="pwForm" label-width="90px">
+                        <el-form-item label="原密码">
+                            <el-input v-model="pwForm.oldPassword" type="password" show-password/>
+                        </el-form-item>
+                        <el-form-item label="新密码">
+                            <el-input v-model="pwForm.newPassword" type="password" show-password/>
+                        </el-form-item>
+                        <el-form-item label="确认新密码">
+                            <el-input v-model="pwForm.confirm" type="password" show-password
+                                      @keyup.enter="submitPassword"/>
+                        </el-form-item>
+                    </el-form>
+                    <template #footer>
+                        <el-button @click="pwVisible = false">取消</el-button>
+                        <el-button type="primary" :loading="submittingPw" @click="submitPassword">保存</el-button>
+                    </template>
+                </el-dialog>
             </el-container>
         `,
         data() {
@@ -76,7 +96,10 @@
                             {path: '/logs', label: '操作日志', roles: ['ADMIN']}
                         ]
                     }
-                ]
+                ],
+                pwVisible: false,
+                pwForm: {oldPassword: '', newPassword: '', confirm: ''},
+                submittingPw: false
             };
         },
         computed: {
@@ -109,6 +132,34 @@
         methods: {
             roleLabel: window.roleLabel,
             roleTagType: window.roleTagType,
+            openPassword() {
+                this.pwForm = {oldPassword: '', newPassword: '', confirm: ''};
+                this.pwVisible = true;
+            },
+            async submitPassword() {
+                if (!this.pwForm.oldPassword || !this.pwForm.newPassword) {
+                    ElementPlus.ElMessage.warning('请填写原密码和新密码');
+                    return;
+                }
+                if (this.pwForm.newPassword !== this.pwForm.confirm) {
+                    ElementPlus.ElMessage.warning('两次输入的新密码不一致');
+                    return;
+                }
+                this.submittingPw = true;
+                try {
+                    await window.http.put('/auth/password', {
+                        oldPassword: this.pwForm.oldPassword,
+                        newPassword: this.pwForm.newPassword
+                    });
+                    ElementPlus.ElMessage.success('密码已修改，请重新登录');
+                    this.pwVisible = false;
+                    window.store.user = null;
+                    window.store.unread = 0;
+                    this.$router.push('/login');
+                } finally {
+                    this.submittingPw = false;
+                }
+            },
             async logout() {
                 try {
                     await window.http.post('/auth/logout', null, {skipError: true});

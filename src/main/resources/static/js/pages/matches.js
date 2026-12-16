@@ -8,6 +8,7 @@ window.MatchesPage = {
                         <div class="page-sub">对局列表与详情、参与者明细、异常对局筛选；时间筛选使用「yyyy-MM-dd HH:mm:ss」</div>
                     </div>
                     <div class="page-head-right">
+                        <el-button v-if="isAdmin" type="primary" plain @click="openImport">导入 CSV</el-button>
                         <el-button @click="loadAnomalous">只看异常对局</el-button>
                     </div>
                 </div>
@@ -105,6 +106,37 @@ window.MatchesPage = {
                     </el-table>
                 </template>
             </el-drawer>
+
+            <el-dialog v-model="importVisible" title="导入对局 CSV" width="520px">
+                <el-form label-width="96px">
+                    <el-form-item label="数据集版本">
+                        <el-input v-model="importDatasetVersion" placeholder="可选，CSV 未带版本时使用"/>
+                    </el-form-item>
+                    <el-form-item label="CSV 文件">
+                        <el-upload drag :auto-upload="false" :limit="1" accept=".csv"
+                                   :on-change="onFileChange" :on-remove="onFileRemove">
+                            <div>将 CSV 拖到此处，或 <em>点击选择</em></div>
+                            <div class="muted" style="margin-top:6px;">
+                                必需列：match_uid,start_time,duration_sec,winning_team；单文件 ≤ 10MB；match_uid 唯一键幂等
+                            </div>
+                        </el-upload>
+                    </el-form-item>
+                    <el-form-item v-if="importResult" label="导入结果">
+                        <div class="import-result">
+                            <div>总计 {{ importResult.total }} 行，新增 <b>{{ importResult.inserted }}</b>，
+                                跳过 <b>{{ importResult.skipped }}</b>，非法 <b>{{ importResult.invalid }}</b></div>
+                            <div v-if="importResult.errors && importResult.errors.length" class="muted"
+                                 style="margin-top:6px;white-space:pre-wrap;">
+                                {{ importResult.errors.join('\\n') }}
+                            </div>
+                        </div>
+                    </el-form-item>
+                </el-form>
+                <template #footer>
+                    <el-button @click="importVisible = false">关闭</el-button>
+                    <el-button type="primary" :loading="importing" @click="submitImport">开始导入</el-button>
+                </template>
+            </el-dialog>
         </div>
     `,
     data() {
@@ -118,13 +150,56 @@ window.MatchesPage = {
                 sort: 'startTime', order: 'desc', page: 1, size: 10
             },
             drawer: false,
-            detail: null
+            detail: null,
+            importVisible: false,
+            importFile: null,
+            importDatasetVersion: '',
+            importing: false,
+            importResult: null
         };
+    },
+    computed: {
+        user() { return window.store.user || {}; },
+        isAdmin() { return this.user.role === 'ADMIN'; }
     },
     mounted() {
         this.load();
     },
     methods: {
+        openImport() {
+            this.importFile = null;
+            this.importDatasetVersion = '';
+            this.importResult = null;
+            this.importVisible = true;
+        },
+        onFileChange(file) {
+            this.importFile = file.raw;
+            this.importResult = null;
+        },
+        onFileRemove() {
+            this.importFile = null;
+        },
+        async submitImport() {
+            if (!this.importFile) {
+                ElementPlus.ElMessage.warning('请选择 CSV 文件');
+                return;
+            }
+            this.importing = true;
+            try {
+                const form = new FormData();
+                form.append('file', this.importFile);
+                if (this.importDatasetVersion) {
+                    form.append('datasetVersion', this.importDatasetVersion);
+                }
+                this.importResult = await window.http.post('/matches/import', form);
+                const r = this.importResult;
+                ElementPlus.ElMessage.success('导入完成：新增 ' + r.inserted + '，跳过 ' + r.skipped +
+                    '，非法 ' + r.invalid);
+                await this.load();
+            } finally {
+                this.importing = false;
+            }
+        },
         params() {
             const q = this.query;
             const p = {page: q.page, size: q.size};
