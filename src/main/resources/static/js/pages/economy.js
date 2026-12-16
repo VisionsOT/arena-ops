@@ -79,6 +79,9 @@ window.EconomyPage = {
                     <div class="page-title">
                         {{ compareRows.length > 1 ? 'P50 曲线对照' : '存量分位带（P5 / P50 / P95）' }}
                     </div>
+                    <div class="page-head-right">
+                        <el-button size="small" @click="exportCompareCsv">导出对比 CSV</el-button>
+                    </div>
                 </div>
                 <div ref="stockChart" class="chart-box"></div>
                 <el-divider/>
@@ -210,6 +213,31 @@ window.EconomyPage = {
         async compareSelected() {
             if (this.selection.length < 2) return;
             await this.viewSelected();
+        },
+        csvCell(v) {
+            if (v === null || v === undefined) return '';
+            const s = String(v);
+            return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        },
+        exportCompareCsv() {
+            const rows = this.compareRows || [];
+            if (!rows.length) return;
+            const header = ['runId', 'name', 'days', 'runs', 'seed', 'dropRate', 'sinkScale',
+                'inflationRate', 'gini', 'p99Share', 'turnover', 'warnFlag'];
+            const lines = [header].concat(rows.map(r => [
+                r.run.id, r.run.name, r.run.days, r.run.runs, r.run.seed,
+                r.run.dropRate, r.run.sinkScale, r.run.inflationRate, r.run.gini,
+                r.run.p99Share, r.run.turnover, r.run.warnFlag
+            ])).map(row => row.map(x => this.csvCell(x)).join(','));
+            const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8;'});
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = 'economy-compare-' + Date.now() + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         },
         drawChart() {
             this.disposeCharts();
