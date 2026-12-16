@@ -37,6 +37,8 @@ INSERT INTO `economy_config`
 ('income.match_win_bonus',    80.0000, 'INCOME',  '胜场额外奖励'),
 ('income.quest_daily',       300.0000, 'INCOME',  '每日任务奖励'),
 ('income.drop_rate',           1.0000, 'INCOME',  '掉落率倍率（1.0 = 基准）'),
+('income.drop_base_prob',      0.3500, 'INCOME',  '单场基础掉落概率（乘以 drop_rate 倍率）'),
+('income.drop_value',        420.0000, 'INCOME',  '掉落物平均价值'),
 ('sink.item_avg_price',      450.0000, 'SINK',    '道具平均售价'),
 ('sink.purchase_prob',         0.3500, 'SINK',    '玩家每日购买概率'),
 ('sink.fee_rate',              0.0300, 'SINK',    '交易手续费率'),

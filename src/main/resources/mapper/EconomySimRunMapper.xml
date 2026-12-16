@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.EconomySimRunMapper">
+
+    <sql id="cols">
+        id, name, days, runs, seed, params_json, params_hash, drop_rate, sink_scale,
+        inflation_rate, gini, p99_share, turnover, warn_flag, status, created_by, created_at
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO economy_sim_run (name, days, runs, seed, params_json, params_hash,
+                                     drop_rate, sink_scale, inflation_rate, gini, p99_share,
+                                     turnover, warn_flag, status, created_by)
+        VALUES (#{name}, #{days}, #{runs}, #{seed}, #{paramsJson}, #{paramsHash},
+                #{dropRate}, #{sinkScale}, #{inflationRate}, #{gini}, #{p99Share},
+                #{turnover}, #{warnFlag}, #{status}, #{createdBy})
+    </insert>
+
+    <update id="updateRun">
+        UPDATE economy_sim_run
+        SET name = #{name}, days = #{days}, runs = #{runs}, params_json = #{paramsJson},
+            drop_rate = #{dropRate}, sink_scale = #{sinkScale},
+            inflation_rate = #{inflationRate}, gini = #{gini}, p99_share = #{p99Share},
+            turnover = #{turnover}, warn_flag = #{warnFlag}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" resultType="com.arenaops.entity.EconomySimRun">
+        SELECT <include refid="cols"/> FROM economy_sim_run WHERE id = #{id}
+    </select>
+
+    <select id="findBySeedAndHash" resultType="com.arenaops.entity.EconomySimRun">
+        SELECT <include refid="cols"/> FROM economy_sim_run
+        WHERE seed = #{seed} AND params_hash = #{paramsHash}
+        LIMIT 1
+    </select>
+
+    <select id="page" resultType="com.arenaops.entity.EconomySimRun">
+        SELECT <include refid="cols"/> FROM economy_sim_run ORDER BY id DESC
+    </select>
+
+    <delete id="deleteDaily">
+        DELETE FROM economy_sim_daily WHERE run_id = #{runId}
+    </delete>
+
+    <insert id="insertDaily" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO economy_sim_daily (run_id, day_no, stock_p05, stock_p50, stock_p95,
+                                       inflow, outflow, gini, p99_share)
+        VALUES (#{runId}, #{dayNo}, #{stockP05}, #{stockP50}, #{stockP95},
+                #{inflow}, #{outflow}, #{gini}, #{p99Share})
+    </insert>
+
+    <select id="findDaily" resultType="com.arenaops.entity.EconomySimDaily">
+        SELECT id, run_id, day_no, stock_p05, stock_p50, stock_p95, inflow, outflow, gini, p99_share
+        FROM economy_sim_daily
+        WHERE run_id = #{runId}
+        ORDER BY day_no ASC
+    </select>
+
+</mapper>

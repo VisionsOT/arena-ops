@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.EconomyConfigMapper">
+
+    <sql id="cols">
+        id, config_key, config_value, config_group, description, updated_by, updated_at
+    </sql>
+
+    <select id="findAll" resultType="com.arenaops.entity.EconomyConfig">
+        SELECT <include refid="cols"/> FROM economy_config ORDER BY id ASC
+    </select>
+
+    <select id="findByKey" resultType="com.arenaops.entity.EconomyConfig">
+        SELECT <include refid="cols"/> FROM economy_config WHERE config_key = #{configKey}
+    </select>
+
+    <update id="updateValue">
+        UPDATE economy_config
+        SET config_value = #{configValue}, updated_by = #{updatedBy}, updated_at = NOW()
+        WHERE config_key = #{configKey}
+    </update>
+
+</mapper>
