@@ -40,6 +40,10 @@
         SELECT <include refid="cols"/> FROM economy_sim_run ORDER BY id DESC
     </select>
 
+    <select id="findLatest" resultType="com.arenaops.entity.EconomySimRun">
+        SELECT <include refid="cols"/> FROM economy_sim_run ORDER BY id DESC LIMIT 1
+    </select>
+
     <delete id="deleteDaily">
         DELETE FROM economy_sim_daily WHERE run_id = #{runId}
     </delete>

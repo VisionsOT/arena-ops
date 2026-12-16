@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 匹配实验台（E1）：三算法 × 两种分队策略在同一批数据上的对照实验。
@@ -77,6 +78,13 @@ public class ExperimentController {
     @RequireRole({"ANALYST", "ADMIN"})
     public Result<ExperimentVO> detail(@PathVariable Long id) {
         return Result.ok(experimentService.detail(id));
+    }
+
+    /** 实验指标长表视图（map 形式，前端可直接绘图） */
+    @GetMapping("/{id}/metrics")
+    @RequireRole({"ANALYST", "ADMIN"})
+    public Result<Map<String, Double>> metrics(@PathVariable Long id) {
+        return Result.ok(experimentService.detail(id).getMetrics());
     }
 
     /** 对照：ids=12,13,14 */

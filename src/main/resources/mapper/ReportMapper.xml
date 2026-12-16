@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.ReportMapper">
+
+    <select id="countBannedPlayers" resultType="int">
+        SELECT COUNT(1) FROM player WHERE status = 0
+    </select>
+
+    <select id="countActivePunishments" resultType="int">
+        SELECT COUNT(1) FROM punishment WHERE status = 'ACTIVE'
+    </select>
+
+    <select id="countOpenTickets" resultType="int">
+        SELECT COUNT(1) FROM ticket WHERE status IN ('OPEN', 'PROCESSING')
+    </select>
+
+    <select id="countExperiments" resultType="int">
+        SELECT COUNT(1) FROM match_experiment
+    </select>
+
+    <select id="countEconomyRuns" resultType="int">
+        SELECT COUNT(1) FROM economy_sim_run
+    </select>
+
+    <!-- 指标按天预聚合（以数据集内最新对局为锚，避免依赖服务器当前日期） -->
+    <select id="matchQualityTrend" resultType="map">
+        SELECT DATE_FORMAT(start_time, '%Y-%m-%d') AS day,
+               COUNT(1) AS cnt,
+               ROUND(AVG(quality_score), 4) AS quality,
+               ROUND(AVG(mmr_gap), 2) AS mmrGap
+        FROM game_match
+        WHERE start_time &gt;= DATE_SUB((SELECT MAX(start_time) FROM game_match), INTERVAL #{days} DAY)
+        GROUP BY DATE_FORMAT(start_time, '%Y-%m-%d')
+        ORDER BY day ASC
+    </select>
+
+    <select id="banTrend" resultType="map">
+        SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day,
+               COUNT(1) AS cnt
+        FROM punishment
+        WHERE type = 'BAN' AND status IN ('ACTIVE', 'EXPIRED', 'REVOKED')
+          AND created_at &gt;= DATE_SUB((SELECT MAX(created_at) FROM punishment), INTERVAL #{days} DAY)
+        GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')
+        ORDER BY day ASC
+    </select>
+
+</mapper>

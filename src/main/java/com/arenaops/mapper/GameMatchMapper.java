@@ -27,4 +27,7 @@ public interface GameMatchMapper {
     LocalDateTime findMatchTime(@Param("matchId") Long matchId);
 
     int countAll();
+
+    /** 幂等导入：match_uid 唯一键 + INSERT IGNORE */
+    int insertIgnore(GameMatch match);
 }

@@ -18,6 +18,8 @@ public interface EconomySimRunMapper {
 
     List<EconomySimRun> page();
 
+    EconomySimRun findLatest();
+
     int deleteDaily(@Param("runId") Long runId);
 
     int insertDaily(EconomySimDaily daily);

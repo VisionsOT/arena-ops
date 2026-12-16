@@ -6,6 +6,7 @@ import com.arenaops.vo.RiskRecalibrateVO;
 import com.arenaops.vo.RiskStatsVO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ExperimentService {
 
@@ -26,4 +27,10 @@ public interface ExperimentService {
 
     /** 阈值校准（幂等）：model 为空时同时校准 WEIGHTED 与 LOGISTIC */
     List<RiskRecalibrateVO> recalibrateRisk(String model);
+
+    /** 评测标签分布：AIMBOT/SUBTLE/ACTOR/NORMAL（真值只在本服务中装载） */
+    Map<String, Long> cheatTypeStats();
+
+    /** 评测集标签（仅 ANALYST/ADMIN）：playerId / trueMmr / cheatType */
+    List<Map<String, Object>> labels();
 }

@@ -61,4 +61,13 @@
         SELECT COUNT(1) FROM game_match
     </select>
 
+    <insert id="insertIgnore">
+        INSERT IGNORE INTO game_match
+            (match_uid, mode, start_time, duration_sec, winning_team, avg_mmr, mmr_gap,
+             quality_score, anomaly_flag, dataset_version)
+        VALUES
+            (#{matchUid}, #{mode}, #{startTime}, #{durationSec}, #{winningTeam}, #{avgMmr}, #{mmrGap},
+             #{qualityScore}, #{anomalyFlag}, #{datasetVersion})
+    </insert>
+
 </mapper>

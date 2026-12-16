@@ -4,40 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ArenaOps · 游戏运营与对局治理平台</title>
-    <style>
-        body { margin: 0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-               background: #0f1420; color: #e6ebf5; display: flex; align-items: center;
-               justify-content: center; min-height: 100vh; }
-        .card { background: #171d2b; border: 1px solid #242c3d; border-radius: 12px;
-                padding: 40px 48px; max-width: 640px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-        h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: .5px; }
-        .sub { color: #8b96ab; font-size: 14px; margin-bottom: 24px; }
-        .row { display: flex; gap: 12px; flex-wrap: wrap; }
-        .tag { background: #1f2a3d; color: #7fb3ff; border: 1px solid #2b3b56;
-               border-radius: 6px; padding: 4px 10px; font-size: 12px; }
-        code { background: #0b0f18; padding: 2px 6px; border-radius: 4px; color: #9ad6a0; }
-        .hint { margin-top: 22px; font-size: 13px; color: #8b96ab; line-height: 1.9; }
-        a { color: #6ea8fe; }
-    </style>
+    <link rel="stylesheet" href="/vendor/element-plus.css">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<div class="card">
-    <h1>ArenaOps</h1>
-    <div class="sub">游戏运营与对局治理平台 · Spring Boot + MyBatis + MySQL + Vue3</div>
-    <div class="row">
-        <span class="tag">匹配引擎</span>
-        <span class="tag">风控反作弊</span>
-        <span class="tag">经济模拟</span>
-        <span class="tag">瑞士轮配对</span>
-    </div>
-    <div class="hint">
-        前端页面构建中。当前可验证的接口：<br>
-        · <code>GET /api/health</code> 健康检查<br>
-        · <code>POST /api/auth/login</code> 登录（admin / Admin@123）<br>
-        · <code>GET /api/auth/me</code> 当前用户<br>
-        · <code>GET /api/logs</code> 操作日志（ADMIN）<br>
-        生产部署后请及时修改默认密码。
-    </div>
-</div>
+<div id="app"></div>
+
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/vendor/vue-router.global.prod.js"></script>
+<script src="/vendor/element-plus.full.min.js"></script>
+<script src="/vendor/axios.min.js"></script>
+<script src="/vendor/echarts.min.js"></script>
+
+<script src="/js/api.js"></script>
+<script src="/js/pages/login.js"></script>
+<script src="/js/pages/dashboard.js"></script>
+<script src="/js/pages/players.js"></script>
+<script src="/js/pages/matches.js"></script>
+<script src="/js/pages/risk.js"></script>
+<script src="/js/pages/riskStats.js"></script>
+<script src="/js/pages/punishments.js"></script>
+<script src="/js/pages/tickets.js"></script>
+<script src="/js/pages/experiments.js"></script>
+<script src="/js/pages/economy.js"></script>
+<script src="/js/pages/tournament.js"></script>
+<script src="/js/pages/logs.js"></script>
+<script src="/js/pages/notifications.js"></script>
+<script src="/js/pages/my.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>

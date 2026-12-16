@@ -379,6 +379,30 @@ public class ExperimentServiceImpl implements ExperimentService {
         return out;
     }
 
+    @Override
+    public Map<String, Long> cheatTypeStats() {
+        Map<String, Long> out = new LinkedHashMap<>();
+        out.put("AIMBOT", 0L);
+        out.put("SUBTLE", 0L);
+        out.put("ACTOR", 0L);
+        out.put("NORMAL", 0L);
+        for (Map<String, Object> row : playerMapper.findGroundTruth(null)) {
+            Object ct = row.get("cheatType");
+            String type = ct == null ? null : String.valueOf(ct);
+            if (type == null || type.isEmpty()) {
+                out.merge("NORMAL", 1L, Long::sum);
+            } else {
+                out.merge(type, 1L, Long::sum);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public List<Map<String, Object>> labels() {
+        return playerMapper.findGroundTruth(null);
+    }
+
     private Map<Long, String> loadLabels(String datasetVersion) {
         List<Map<String, Object>> rows = playerMapper.findGroundTruth(datasetVersion);
         Map<Long, String> labels = new HashMap<>();
