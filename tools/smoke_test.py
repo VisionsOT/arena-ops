@@ -108,7 +108,7 @@ def main():
     r = admin.get(base + '/api/dashboard/summary').json()
     check(r.get('code') == 200 and r['data']['cards']['playerCount'] == 500, '仪表盘摘要正常')
 
-    print('\n全部冒烟检查通过 ✔')
+    print('\n全部冒烟检查通过 OK')
     return 0
 
 
