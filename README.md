@@ -124,8 +124,8 @@ java -jar target/arena-ops-1.0.0.jar
 | M2.5 | 玩家/对局查询接口 | ⬜ Mapper 已就绪，Controller 待写 |
 | M3 | 风控评分 + 复核 → 处罚 → 申诉闭环 + E2 | ⬜ 表已就绪 |
 | M4 | 经济模拟 + 瑞士轮 + 报表 + 前端 + 部署 | ⬜ 表已就绪 |
-| 交付 | 本地 git 仓库（2 次提交 / 96 文件 / bundle 备份） | ✅ 完成 |
-| 交付 | GitHub 远端仓库 | ⏸ 等建库（`tools\push-github.ps1` 一条命令推送） |
+| 交付 | 本地 git 仓库（4 次提交 / 99 文件 / bundle 备份） | ✅ 完成 |
+| 交付 | GitHub 远端仓库 | ✅ https://github.com/VisionsOT/arena-ops （public，main） |
 | 交付 | 服务器部署 | ⏸ 等租机器（`deploy/preflight.sh` + `deploy.sh init`） |
 
 ## 许可

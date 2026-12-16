@@ -1,9 +1,10 @@
 # 06 · 部署与 GitHub 规范
 
-> **现状**：本机原本没有 git，已用免安装版 **MinGit 2.56.1** 补上（`D:\arenaops-rt\git\cmd\git.exe`，已写入用户 PATH）。
-> 仓库已 `git init -b main` 并完成首次提交；`user.name/email` 沿用全局配置（`VisionsOT / vision_of_tragedy@163.com`）。
-> 后续只需：`git remote add origin <你的仓库地址>` → `git push -u origin main`。
-> 若换机器：下载 MinGit zip 解压即可，无需管理员权限。
+> **现状（已完成）**：仓库 **https://github.com/VisionsOT/arena-ops**（public，默认分支 `main`），
+> 4 次提交 / 99 个文件已推送。本机 git 为免安装 MinGit 2.56.1（`D:\arenaops-rt\git\cmd\git.exe`）。
+> 仓库已配置 `http.sslBackend=openssl` + `http.sslCAInfo=D:/arenaops-ca.crt`（原因见 `07` §5 第 13 条：
+> 本机有 TLS 中间人代理，git 自带的根证书不认它）。
+> 后续提交直接 `git add/commit/push` 即可；令牌不写入 `.git/config`（推送时用 `http.extraHeader` 临时注入）。
 
 ## 1. GitHub 仓库
 
