@@ -41,6 +41,7 @@ arena-ops/
 │   ├── 07-开发环境.md             # Windows 本机环境、中文路径坑、启动步骤
 │   ├── 08-实验记录-E1.md          # ★ 匹配引擎的实测结论（真实数字）
 │   ├── 09-交接说明.md             # ★ 当前进度、环境、坑表、剩余工作顺序
+│   ├── 14-实现与验证记录.md        # ★ 接手实现阶段的功能、实测结果与已知偏差
 │   ├── 10-现场演示脚本.md          # ★ 5 分钟演示分镜 + 10 个答辩问答 + 翻车预案
 │   ├── 11-开工指令.md              # ★ 可直接复制给下一个执行模型的完整任务书
 │   ├── 12-开场词.md                # 演示/答辩开场词（15/60/90 秒，可直接朗读）
@@ -65,6 +66,9 @@ arena-ops/
 │   ├── md_to_docx.py            # Markdown → DOCX（生成提交文档）
 │   ├── dev-run.ps1              # 一键：建 ASCII 联接 + 起库 + 起应用
 │   ├── run_e1.ps1               # 跑 E1 匹配实验并打印对照表
+│   ├── train_risk_model.py      # E2 风控离线训练（numpy 逻辑回归 + 加权/规则对照）
+│   ├── demo_seed.py             # 一键准备 E2 扫描 / E3 模拟 / E4 瑞士轮演示数据
+│   ├── smoke_test.py            # 端到端 HTTP 冒烟验收
 │   ├── push-github.ps1          # 建好远端仓库后一条命令推送
 │   └── fix-ps1-bom.ps1          # 给 .ps1 补 UTF-8 BOM（PS 5.1 必需）
 └── src/
@@ -116,20 +120,32 @@ java -jar target/arena-ops-1.0.0.jar
 
 ## 状态
 
-设计与环境已完成，匹配引擎（内核 1）已实现并跑出实测结论；其余内核与前端待实现。
-**接手方请直接看 [09-交接说明.md](docs/09-交接说明.md)**（含环境、坑表、剩余工作顺序、验收清单、阻塞项解封步骤）。
+设计与环境完成后，接手实现阶段已补齐：玩家/对局接口、11 个算法测试类、风控内核与闭环、
+经济模拟、瑞士轮、后端报表、CSV 导入，以及 Vue3 + Element Plus + ECharts 本地化前端。
+实测数据与已知偏差见 [14-实现与验证记录.md](docs/14-实现与验证记录.md)。
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | M0 | 设计包（11 份文档）+ 23 表 DDL + 数据生成器 + 免安装 MySQL + 提交用 docx | ✅ 完成 |
-| M1 | 工程骨架、认证权限、操作日志、日志导出 | ✅ 完成并冒烟通过 |
+| M1 | 工程骨架、认证权限、操作日志、日志导出、玩家/对局查询、CSV 导入 | ✅ 完成并冒烟通过 |
 | M2 | 匹配引擎（ELO/Glicko/TrueSkill/枚举最优/ε-greedy）+ 实验台 + E1 实测 | ✅ 完成，结论见 docs/08 |
-| M2.5 | 玩家/对局查询接口 | ⬜ Mapper 已就绪，Controller 待写 |
-| M3 | 风控评分 + 复核 → 处罚 → 申诉闭环 + E2 | ⬜ 表已就绪 |
-| M4 | 经济模拟 + 瑞士轮 + 报表 + 前端 + 部署 | ⬜ 表已就绪 |
-| 交付 | 本地 git 仓库（4 次提交 / 99 文件 / bundle 备份） | ✅ 完成 |
+| M3 | 风控评分 + 复核 → 处罚 → 申诉闭环 + E2 | ✅ 完成（E2 F1：加权 0.8085 / 逻辑回归 1.0） |
+| M4 | 经济模拟 + 瑞士轮 + 报表 + 前端 | ✅ 完成（E3/E4 实测见 docs/14） |
+| 交付 | 本地 git 仓库（多模块提交，含 11 个测试类 40 个测试） | ✅ 完成 |
 | 交付 | GitHub 远端仓库 | ✅ https://github.com/VisionsOT/arena-ops （public，main） |
 | 交付 | 服务器部署 | ⏸ 等租机器（`deploy/preflight.sh` + `deploy.sh init`） |
+
+### 一键验证
+
+```powershell
+mvn test                     # 40 个单元测试
+powershell -File tools\dev-run.ps1
+powershell -File tools\run_e1.ps1 -Matches 20000 -Seeds "20260101,20260102,20260103"
+python tools\demo_seed.py    # E2 扫描 + E3 baseline/tuned + E4 32 人 5 轮
+python tools\smoke_test.py   # 真实 HTTP 端到端冒烟
+```
+
+前端：浏览器打开 `http://localhost:8080`，演示账号见上表（`admin` 全功能；`player01` 仅我的空间/通知）。
 
 ## 许可
 
