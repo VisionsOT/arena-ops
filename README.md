@@ -30,23 +30,35 @@
 ```
 arena-ops/
 ├── README.md
+├── .gitignore / .gitattributes
 ├── docs/
 │   ├── 01-选题论证.md            # 给老师看的一页纸 + 创新点论证 + 答辩话术
 │   ├── 02-需求规格.md            # 角色、模块、业务闭环、状态机、验收标准
 │   ├── 03-系统与数据库设计.md      # 架构、包结构、接口清单、ER、表说明、安全
 │   ├── 04-算法与评测设计.md        # 四内核伪代码 + 四组可复现实验
 │   ├── 05-数据生成方案.md         # 模拟器、ground truth、量与合规
-│   ├── 06-部署与GitHub规范.md     # 仓库规范、服务器部署、现场演示脚本
+│   ├── 06-部署与GitHub规范.md     # 仓库规范、服务器部署、AI 记录要求
 │   ├── 07-开发环境.md             # Windows 本机环境、中文路径坑、启动步骤
-│   ├── 08-实验记录-E1.md          # ★ 匹配引擎的实测结论（已有真实数字）
-│   └── 09-交接说明.md             # ★ 当前进度、环境、坑表、剩余工作顺序
+│   ├── 08-实验记录-E1.md          # ★ 匹配引擎的实测结论（真实数字）
+│   ├── 09-交接说明.md             # ★ 当前进度、环境、坑表、剩余工作顺序
+│   ├── 10-现场演示脚本.md          # ★ 5 分钟演示分镜 + 10 个答辩问答 + 翻车预案
+│   ├── AI使用记录-模板.md          # 6 条真实记录（提交前补 commit 哈希）
+│   ├── ArenaOps-项目说明文档.docx   # ★ 提交用（44 页 / 50 表，由 md 生成）
+│   └── ArenaOps-AI使用记录.docx     # ★ 提交用
 ├── sql/
 │   ├── schema.sql               # 23 张表完整 DDL（含注释与索引）
 │   ├── seed_core.sql            # 基础数据（规则字典、经济配置）
-│   └── data/                    # 生成器输出的 CSV + import_data.sql（不入库版本）
+│   └── data/                    # 生成器输出：CSV + import_data.sql（部署用）
+├── deploy/
+│   ├── arena-ops.service        # systemd unit
+│   ├── nginx.conf               # 反向代理示例
+│   ├── app.env.example          # 环境变量模板（不含真实口令）
+│   ├── deploy.sh                # 一键部署（init/upgrade/status/logs/stop）
+│   └── README.md                # 服务器部署手册 + 现场 10 步清单
 ├── tools/
 │   ├── gen_dataset.py           # 数据生成器（固定随机种子，可复现）
 │   ├── fetch_mysql.py           # 下载免安装 MySQL（镜像限速时的备选）
+│   ├── md_to_docx.py            # Markdown → DOCX（生成提交文档）
 │   ├── dev-run.ps1              # 一键：建 ASCII 联接 + 起库 + 起应用
 │   └── run_e1.ps1               # 跑 E1 匹配实验并打印对照表
 └── src/

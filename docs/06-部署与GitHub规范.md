@@ -1,26 +1,35 @@
 # 06 · 部署与 GitHub 规范
 
+> **现状**：本机原本没有 git，已用免安装版 **MinGit 2.56.1** 补上（`D:\arenaops-rt\git\cmd\git.exe`，已写入用户 PATH）。
+> 仓库已 `git init -b main` 并完成首次提交；`user.name/email` 沿用全局配置（`VisionsOT / vision_of_tragedy@163.com`）。
+> 后续只需：`git remote add origin <你的仓库地址>` → `git push -u origin main`。
+> 若换机器：下载 MinGit zip 解压即可，无需管理员权限。
+
 ## 1. GitHub 仓库
 
 ### 1.1 仓库结构
 
 ```
 arena-ops/
-├── .gitignore
+├── .gitignore / .gitattributes
 ├── README.md
 ├── pom.xml
-├── docs/                     # 全部设计文档（md），最终另出 docx
+├── docs/                     # 设计文档（md）+ 提交用 docx
 ├── sql/
 │   ├── schema.sql            # 建库建表
 │   ├── seed_core.sql         # 规则字典、经济配置、道具
-│   └── data/                 # 生成的 CSV（见 .gitignore 策略）
+│   └── data/                 # 生成的 CSV（不入库）+ import_data.sql（部署用）
 ├── tools/
-│   └── gen_dataset.py        # 数据生成器
+│   ├── gen_dataset.py        # 数据生成器
+│   ├── md_to_docx.py         # 文档生成
+│   ├── dev-run.ps1           # 本机一键环境
+│   └── run_e1.ps1            # 实验脚本
 ├── deploy/
 │   ├── arena-ops.service     # systemd unit
 │   ├── nginx.conf            # 反代示例
-│   ├── deploy.sh             # 一键部署脚本
-│   └── README.md             # 服务器操作手册
+│   ├── app.env.example       # 环境变量模板
+│   ├── deploy.sh             # 一键部署脚本（init/upgrade/status/logs/stop）
+│   └── README.md             # 服务器操作手册 + 现场 10 步清单
 └── src/
     ├── main/java/com/arenaops/...
     └── main/resources/{application.yml, mapper/, static/}
