@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
     ArenaOps 本地开发环境一键脚本（Windows）
@@ -28,7 +28,14 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # ---------- 路径（ASCII 别名，勿改） ----------
-$ProjectRoot = Split-Path -Parent $PSScriptRoot          # ...\arena-ops
+# 解析真实项目路径：本脚本可能通过别名 D:\arenaops-app 被调用，
+# 此时 $PSScriptRoot 是别名路径，若直接当联接目标会建出"指向自己"的坏联接。
+$RealProject = $null
+if (Test-Path 'D:\arenaops-app') {
+    $it = Get-Item 'D:\arenaops-app' -Force
+    if ($it.LinkType -eq 'Junction') { $RealProject = ($it.Target -replace '^Global\\', '') }
+}
+$ProjectRoot = if ($RealProject) { $RealProject } else { Split-Path -Parent $PSScriptRoot }
 $RuntimeDir  = Join-Path $ProjectRoot '.runtime'
 $LinkRt      = 'D:\arenaops-rt'                          # -> $RuntimeDir
 $LinkApp     = 'D:\arenaops-app'                         # -> $ProjectRoot
@@ -60,10 +67,21 @@ Write-Step '准备 ASCII 目录联接'
 if (-not (Test-Path $RuntimeDir)) { throw "缺少运行时目录：$RuntimeDir（需先放好 mysql-8.0.28-winx64 与 mysql-data）" }
 foreach ($pair in @(@($LinkRt, $RuntimeDir), @($LinkApp, $ProjectRoot))) {
     $link, $target = $pair
+
+    # 关键防护：链接路径与真实路径相同（说明脚本正跑在别名下）时，绝不能 rmdir 后重建，
+    # 否则会把别名删掉、甚至建出"指向自己"的坏联接。
+    $same = ($link.TrimEnd('\') -ieq $target.TrimEnd('\'))
+    if ($same) { Write-Host "  $link 已是当前路径，跳过"; continue }
+
     if (Test-Path $link) {
         $item = Get-Item $link -Force
-        if ($item.LinkType -eq 'Junction') { cmd /c rmdir "$link" 2>$null | Out-Null }
-        else { throw "$link 已存在且不是联接，请先手动移走" }
+        if ($item.LinkType -eq 'Junction') {
+            $cur = ($item.Target -replace '^Global\\', '')
+            if ($cur -ieq $target) { Write-Host "  $link -> $target（已存在，跳过）"; continue }
+            cmd /c rmdir "$link" 2>$null | Out-Null
+        } else {
+            throw "$link 已存在且不是联接，请先手动移走"
+        }
     }
     cmd /c mklink /J "$link" "$target" | Out-Null
     Write-Host "  $link -> $target"

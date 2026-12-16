@@ -50,17 +50,20 @@ arena-ops/
 │   ├── seed_core.sql            # 基础数据（规则字典、经济配置）
 │   └── data/                    # 生成器输出：CSV + import_data.sql（部署用）
 ├── deploy/
+│   ├── preflight.sh             # 服务器上机前置检查（只读）
+│   ├── deploy.sh                # 一键部署（init/upgrade/status/logs/stop）
 │   ├── arena-ops.service        # systemd unit
 │   ├── nginx.conf               # 反向代理示例
 │   ├── app.env.example          # 环境变量模板（不含真实口令）
-│   ├── deploy.sh                # 一键部署（init/upgrade/status/logs/stop）
-│   └── README.md                # 服务器部署手册 + 现场 10 步清单
+│   └── README.md                # 部署手册 + 现场 10 步清单
 ├── tools/
 │   ├── gen_dataset.py           # 数据生成器（固定随机种子，可复现）
 │   ├── fetch_mysql.py           # 下载免安装 MySQL（镜像限速时的备选）
 │   ├── md_to_docx.py            # Markdown → DOCX（生成提交文档）
 │   ├── dev-run.ps1              # 一键：建 ASCII 联接 + 起库 + 起应用
-│   └── run_e1.ps1               # 跑 E1 匹配实验并打印对照表
+│   ├── run_e1.ps1               # 跑 E1 匹配实验并打印对照表
+│   ├── push-github.ps1          # 建好远端仓库后一条命令推送
+│   └── fix-ps1-bom.ps1          # 给 .ps1 补 UTF-8 BOM（PS 5.1 必需）
 └── src/
 ```
 
@@ -111,16 +114,19 @@ java -jar target/arena-ops-1.0.0.jar
 ## 状态
 
 设计与环境已完成，匹配引擎（内核 1）已实现并跑出实测结论；其余内核与前端待实现。
-**接手方请直接看 [09-交接说明.md](docs/09-交接说明.md)**（含环境、坑表、剩余工作顺序、验收清单）。
+**接手方请直接看 [09-交接说明.md](docs/09-交接说明.md)**（含环境、坑表、剩余工作顺序、验收清单、阻塞项解封步骤）。
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| M0 | 设计包（9 份文档）+ 23 表 DDL + 数据生成器 + 免安装 MySQL | ✅ 完成 |
+| M0 | 设计包（11 份文档）+ 23 表 DDL + 数据生成器 + 免安装 MySQL + 提交用 docx | ✅ 完成 |
 | M1 | 工程骨架、认证权限、操作日志、日志导出 | ✅ 完成并冒烟通过 |
 | M2 | 匹配引擎（ELO/Glicko/TrueSkill/枚举最优/ε-greedy）+ 实验台 + E1 实测 | ✅ 完成，结论见 docs/08 |
 | M2.5 | 玩家/对局查询接口 | ⬜ Mapper 已就绪，Controller 待写 |
 | M3 | 风控评分 + 复核 → 处罚 → 申诉闭环 + E2 | ⬜ 表已就绪 |
 | M4 | 经济模拟 + 瑞士轮 + 报表 + 前端 + 部署 | ⬜ 表已就绪 |
+| 交付 | 本地 git 仓库（2 次提交 / 96 文件 / bundle 备份） | ✅ 完成 |
+| 交付 | GitHub 远端仓库 | ⏸ 等建库（`tools\push-github.ps1` 一条命令推送） |
+| 交付 | 服务器部署 | ⏸ 等租机器（`deploy/preflight.sh` + `deploy.sh init`） |
 
 ## 许可
 

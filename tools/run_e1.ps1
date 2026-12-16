@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
     跑 E1 匹配实验并打印对照表（Windows PowerShell 版）

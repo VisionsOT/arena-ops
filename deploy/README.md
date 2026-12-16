@@ -3,7 +3,28 @@
 > 目标：在一台**全新租用的云服务器（2C2G 起）**上，从零把系统跑起来，并能在老师面前复现。
 > 全文按"现场考核 20 分"的顺序编排，照着做即可。
 
-## 0. 目录约定
+## 0. 选机器与前置检查
+
+| 项 | 建议 | 说明 |
+|---|---|---|
+| 规格 | 2C2G（最低）/ 2C4G（推荐） | JVM 用 `-Xmx512m`；2G 内存建议加 2G swap（见 §6） |
+| 系统 | Ubuntu 22.04 / 24.04 LTS | 与本文所有命令一致 |
+| 磁盘 | 40G 起 | MySQL 数据 + jar + 日志 |
+| 带宽 | 3~5 Mbps | 演示够用 |
+| 安全组 | 放行 22、80（可选 443）；**8080 不对外** | 走 Nginx 反代 |
+| 时区 | Asia/Shanghai | `sudo timedatectl set-timezone Asia/Shanghai` |
+
+上机第一件事——**前置检查（只读，不改任何东西）**：
+
+```bash
+bash deploy/preflight.sh
+```
+
+会逐项检查：系统版本、CPU/内存/磁盘、JDK 11、MySQL 运行状态、80/8080 端口占用、
+curl/nginx/systemd、时区、`/opt` 与 `arena` 用户，最后给 PASS/WARN/FAIL 汇总。
+**有 FAIL 先处理，再执行 `deploy.sh init`。**
+
+## 0.1 目录约定
 
 ```
 /opt/arena-ops/
