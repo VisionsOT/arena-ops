@@ -75,4 +75,11 @@
         SELECT COUNT(1) FROM risk_task WHERE status = #{status}
     </select>
 
+    <select id="findManualLabels" resultType="com.arenaops.entity.RiskTask">
+        SELECT id, player_id, status, handled_at
+        FROM risk_task
+        WHERE status IN ('CONFIRMED', 'REJECTED') AND handled_at IS NOT NULL
+        ORDER BY handled_at ASC, id ASC
+    </select>
+
 </mapper>

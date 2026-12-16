@@ -19,6 +19,8 @@ public class RiskStatsVO {
     private int negative;
     private int manualConfirmed;
     private int manualRejected;
+    /** 本次评测实际采用的人工标注玩家数（同一玩家取最新结论，覆盖真值标签） */
+    private int manualLabels;
     private List<ModelStat> models = new ArrayList<>();
 
     @Data

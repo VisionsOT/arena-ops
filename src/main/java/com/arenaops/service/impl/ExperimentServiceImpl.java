@@ -23,6 +23,7 @@ import com.arenaops.dto.RiskDataset;
 import com.arenaops.entity.MatchExperiment;
 import com.arenaops.entity.MatchExperimentMetric;
 import com.arenaops.entity.Player;
+import com.arenaops.entity.RiskTask;
 import com.arenaops.mapper.MatchExperimentMapper;
 import com.arenaops.mapper.PlayerMapper;
 import com.arenaops.mapper.RiskTaskMapper;
@@ -276,12 +277,22 @@ public class ExperimentServiceImpl implements ExperimentService {
     public RiskStatsVO riskStats(String datasetVersion) {
         RiskDataset ds = riskFeatureLoader.load(datasetVersion);
         Map<Long, String> labels = loadLabels(ds.getDatasetVersion());
+        Map<Long, Boolean> manual = loadManualLabels();
         int n = ds.getFeatures().size();
         boolean[] y = new boolean[n];
         int positive = 0;
+        int manualApplied = 0;
         for (int i = 0; i < n; i++) {
-            String t = labels.get(ds.getFeatures().get(i).getPlayerId());
-            y[i] = t != null && !t.isEmpty();
+            Long pid = ds.getFeatures().get(i).getPlayerId();
+            Boolean manualLabel = manual.get(pid);
+            if (manualLabel != null) {
+                // 人工复核结论（CONFIRMED/REJECTED）回流，覆盖该玩家的真值标签
+                y[i] = manualLabel;
+                manualApplied++;
+            } else {
+                String t = labels.get(pid);
+                y[i] = t != null && !t.isEmpty();
+            }
             if (y[i]) {
                 positive++;
             }
@@ -293,6 +304,7 @@ public class ExperimentServiceImpl implements ExperimentService {
         vo.setNegative(n - positive);
         vo.setManualConfirmed(riskTaskMapper.countByStatus("CONFIRMED"));
         vo.setManualRejected(riskTaskMapper.countByStatus("REJECTED"));
+        vo.setManualLabels(manualApplied);
 
         List<ScoreRule> rules = riskModelSupport.scoreRules();
         LogisticModel logistic = riskModelSupport.logisticModel();
@@ -336,11 +348,18 @@ public class ExperimentServiceImpl implements ExperimentService {
         }
         RiskDataset ds = riskFeatureLoader.load(null);
         Map<Long, String> labels = loadLabels(ds.getDatasetVersion());
+        Map<Long, Boolean> manual = loadManualLabels();
         int n = ds.getFeatures().size();
         boolean[] y = new boolean[n];
         for (int i = 0; i < n; i++) {
-            String t = labels.get(ds.getFeatures().get(i).getPlayerId());
-            y[i] = t != null && !t.isEmpty();
+            Long pid = ds.getFeatures().get(i).getPlayerId();
+            Boolean manualLabel = manual.get(pid);
+            if (manualLabel != null) {
+                y[i] = manualLabel;
+            } else {
+                String t = labels.get(pid);
+                y[i] = t != null && !t.isEmpty();
+            }
         }
         List<ScoreRule> rules = riskModelSupport.scoreRules();
         LogisticModel logistic = riskModelSupport.logisticModel();
@@ -406,6 +425,20 @@ public class ExperimentServiceImpl implements ExperimentService {
     @Override
     public List<Map<String, Object>> labels() {
         return playerMapper.findGroundTruth(null);
+    }
+
+    /**
+     * 人工复核标签回流：风险任务 CONFIRMED=正样本、REJECTED=负样本；
+     * 同一玩家多次复核时按 handled_at 升序覆盖，保留最新结论。
+     */
+    private Map<Long, Boolean> loadManualLabels() {
+        Map<Long, Boolean> out = new HashMap<>();
+        for (RiskTask t : riskTaskMapper.findManualLabels()) {
+            if (t.getPlayerId() != null && t.getStatus() != null) {
+                out.put(t.getPlayerId(), "CONFIRMED".equals(t.getStatus()));
+            }
+        }
+        return out;
     }
 
     private Map<Long, String> loadLabels(String datasetVersion) {

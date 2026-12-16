@@ -38,4 +38,7 @@ public interface RiskTaskMapper {
     int expirePendingBefore(@Param("before") LocalDateTime before);
 
     int countByStatus(@Param("status") String status);
+
+    /** 人工复核标签：按 handled_at 升序返回，后写入的同一玩家结论覆盖先前结论 */
+    List<RiskTask> findManualLabels();
 }
