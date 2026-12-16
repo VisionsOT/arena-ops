@@ -73,11 +73,51 @@
         return !!(window.store.user && roles.indexOf(window.store.user.role) >= 0);
     };
 
+    window.ArenaPalette = {
+        primary: '#1f6b58',
+        accent: '#c26b31',
+        blue: '#476a8a',
+        danger: '#b3402f',
+        success: '#2f7d5b',
+        gold: '#b78a2e',
+        muted: '#8a948d'
+    };
+
+    if (window.echarts) {
+        window.echarts.registerTheme('arena', {
+            color: ['#1f6b58', '#c26b31', '#476a8a', '#9a6b43', '#6f8f5a', '#b3402f'],
+            backgroundColor: 'transparent',
+            textStyle: {
+                fontFamily: '"Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif',
+                color: '#3d463f'
+            },
+            legend: {textStyle: {color: '#3d463f', fontSize: 12}},
+            tooltip: {
+                backgroundColor: '#16211c',
+                borderColor: '#16211c',
+                borderWidth: 0,
+                textStyle: {color: '#f3efe4', fontSize: 12}
+            },
+            categoryAxis: {
+                axisLine: {lineStyle: {color: '#c9c2b3'}},
+                axisTick: {lineStyle: {color: '#c9c2b3'}},
+                axisLabel: {color: '#6f776f', fontSize: 11},
+                splitLine: {show: false}
+            },
+            valueAxis: {
+                axisLine: {show: false},
+                axisTick: {show: false},
+                axisLabel: {color: '#6f776f', fontSize: 11},
+                splitLine: {lineStyle: {color: '#e6e1d6'}}
+            }
+        });
+    }
+
     window.makeChart = function (el, option) {
         if (!el || !window.echarts) {
             return null;
         }
-        const chart = window.echarts.init(el);
+        const chart = window.echarts.init(el, 'arena');
         chart.setOption(option);
         const onResize = function () {
             chart.resize();

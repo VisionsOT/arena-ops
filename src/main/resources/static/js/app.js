@@ -3,9 +3,11 @@
         template: `
             <el-container class="layout">
                 <el-aside width="220px" class="sidebar">
-                    <div class="logo">ArenaOps</div>
-                    <el-menu :default-active="activePath" router background-color="#1f2d3d"
-                             text-color="#bfcbd9" active-text-color="#ffffff">
+                    <div class="logo">
+                        <span class="logo-mark">A</span>
+                        <span class="logo-text">ARENA<em>OPS</em></span>
+                    </div>
+                    <el-menu :default-active="activePath" router>
                         <template v-for="g in menus" :key="g.title">
                             <el-menu-item-group :title="g.title">
                                 <el-menu-item v-for="m in g.items" :key="m.path" :index="m.path">

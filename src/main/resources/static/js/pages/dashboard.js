@@ -215,9 +215,9 @@ window.DashboardPage = {
                 ],
                 series: [
                     {name: 'quality', type: 'line', smooth: true, data: q.map(x => Number(x.quality)),
-                        itemStyle: {color: '#2563eb'}},
+                        itemStyle: {color: window.ArenaPalette.primary}},
                     {name: 'mmr_gap', type: 'line', yAxisIndex: 1, smooth: true,
-                        data: q.map(x => Number(x.mmrGap)), itemStyle: {color: '#f59e0b'}}
+                        data: q.map(x => Number(x.mmrGap)), itemStyle: {color: window.ArenaPalette.accent}}
                 ]
             });
             if (qChart) this.charts.push(qChart);
@@ -229,7 +229,7 @@ window.DashboardPage = {
                 xAxis: {type: 'category', data: b.map(x => x.day), axisLabel: {rotate: 45}},
                 yAxis: {type: 'value', name: '封禁数'},
                 series: [{name: '封禁', type: 'bar', data: b.map(x => Number(x.cnt)),
-                    itemStyle: {color: '#ef4444'}, barMaxWidth: 28}]
+                    itemStyle: {color: window.ArenaPalette.danger}, barMaxWidth: 28}]
             });
             if (bChart) this.charts.push(bChart);
 

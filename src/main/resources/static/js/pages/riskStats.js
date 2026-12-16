@@ -142,7 +142,11 @@ window.RiskStatsPage = {
             this.disposeCharts();
             const models = (this.stats && this.stats.models) || [];
             const thresholds = models.length && models[0].curve ? models[0].curve.map(p => p.threshold) : [];
-            const colors = {RULE: '#f59e0b', WEIGHTED: '#2563eb', LOGISTIC: '#10b981'};
+            const colors = {
+                RULE: window.ArenaPalette.accent,
+                WEIGHTED: window.ArenaPalette.primary,
+                LOGISTIC: window.ArenaPalette.blue
+            };
             const c1 = window.makeChart(this.$refs.f1Chart, {
                 tooltip: {trigger: 'axis'},
                 legend: {data: models.map(m => m.model)},

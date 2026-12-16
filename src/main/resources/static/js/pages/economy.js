@@ -229,15 +229,15 @@ window.EconomyPage = {
                     ],
                     series: [
                         {name: 'P5', type: 'line', smooth: true, showSymbol: false,
-                            data: d.map(x => Number(x.stockP05)), lineStyle: {type: 'dashed'}, itemStyle: {color: '#94a3b8'}},
+                            data: d.map(x => Number(x.stockP05)), lineStyle: {type: 'dashed'}, itemStyle: {color: window.ArenaPalette.muted}},
                         {name: 'P50', type: 'line', smooth: true, showSymbol: false,
-                            data: d.map(x => Number(x.stockP50)), itemStyle: {color: '#2563eb'}},
+                            data: d.map(x => Number(x.stockP50)), itemStyle: {color: window.ArenaPalette.primary}},
                         {name: 'P95', type: 'line', smooth: true, showSymbol: false,
-                            data: d.map(x => Number(x.stockP95)), lineStyle: {type: 'dashed'}, itemStyle: {color: '#0ea5e9'}},
+                            data: d.map(x => Number(x.stockP95)), lineStyle: {type: 'dashed'}, itemStyle: {color: window.ArenaPalette.accent}},
                         {name: '当日产出', type: 'bar', yAxisIndex: 1, data: d.map(x => Number(x.inflow)),
-                            itemStyle: {color: '#10b981'}, barMaxWidth: 12},
+                            itemStyle: {color: window.ArenaPalette.success}, barMaxWidth: 12},
                         {name: '当日消耗', type: 'bar', yAxisIndex: 1, data: d.map(x => Number(x.outflow)),
-                            itemStyle: {color: '#ef4444'}, barMaxWidth: 12}
+                            itemStyle: {color: window.ArenaPalette.danger}, barMaxWidth: 12}
                     ]
                 };
             } else {

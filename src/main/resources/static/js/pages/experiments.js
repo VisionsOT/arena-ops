@@ -233,7 +233,7 @@ window.ExperimentsPage = {
                 xAxis: {type: 'category', data: labels, axisLabel: {rotate: 30}},
                 yAxis: {type: 'value', min: 0, max: 1},
                 series: [{type: 'bar', data: rows.map(x => Number(x.metrics.quality_mean)),
-                    itemStyle: {color: '#2563eb'}, barMaxWidth: 40}]
+                    itemStyle: {color: window.ArenaPalette.primary}, barMaxWidth: 40}]
             });
             if (c1) this.charts.push(c1);
             const c2 = window.makeChart(this.$refs.gapChart, {
@@ -244,11 +244,11 @@ window.ExperimentsPage = {
                 yAxis: {type: 'value'},
                 series: [
                     {name: 'pool_gap', type: 'bar', data: rows.map(x => Number(x.metrics.pool_gap)),
-                        itemStyle: {color: '#f59e0b'}},
+                        itemStyle: {color: window.ArenaPalette.accent}},
                     {name: 'true_gap', type: 'bar', data: rows.map(x => Number(x.metrics.true_gap)),
-                        itemStyle: {color: '#10b981'}},
+                        itemStyle: {color: window.ArenaPalette.blue}},
                     {name: 'mae', type: 'bar', data: rows.map(x => Number(x.metrics.mae)),
-                        itemStyle: {color: '#ef4444'}}
+                        itemStyle: {color: window.ArenaPalette.danger}}
                 ]
             });
             if (c2) this.charts.push(c2);
