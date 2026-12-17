@@ -1076,3 +1076,912 @@ body {
         font-size: 14px;
     }
 }
+
+/* =====================================================================
+   新艾利都街区 × 战术终端（原创几何风格，非任何 IP 素材）
+   高饱和荧光绿 / 警示橙 / 粗斜体 / 切角 / 半调网点 / 扫描线
+   ===================================================================== */
+:root {
+    --bg: #070a09;
+    --bg-2: #0b100e;
+    --surface: #101512;
+    --surface-2: #161d19;
+    --surface-3: #1d2822;
+    --ink: #f3f1e6;
+    --ink-2: #c8d2c9;
+    --muted: #7e8d84;
+    --line: #2d3d33;
+    --line-soft: #1e2a23;
+    --primary: #c7ff3f;
+    --primary-dark: #9dd42c;
+    --primary-soft: #1c2813;
+    --accent: #ff8a1f;
+    --accent-soft: #2e1d10;
+    --danger: #ff5c5c;
+    --success: #9dff5c;
+    --warning: #ffcf4a;
+    --sidebar: #060908;
+    --sidebar-deep: #030504;
+    --sidebar-text: #93a298;
+
+    --el-color-primary: #c7ff3f;
+    --el-color-primary-light-3: #a4d636;
+    --el-color-primary-light-5: #7fa52c;
+    --el-color-primary-light-7: #506821;
+    --el-color-primary-light-8: #38491b;
+    --el-color-primary-light-9: #252f15;
+    --el-color-primary-dark-2: #d8ff70;
+    --el-color-success: #9dff5c;
+    --el-color-success-light-3: #82d34d;
+    --el-color-success-light-5: #659f3e;
+    --el-color-success-light-7: #45672d;
+    --el-color-success-light-8: #344b25;
+    --el-color-success-light-9: #223019;
+    --el-color-success-dark-2: #b3ff80;
+    --el-color-warning: #ffcf4a;
+    --el-color-warning-light-3: #d4ab3d;
+    --el-color-warning-light-5: #a48232;
+    --el-color-warning-light-7: #6c5927;
+    --el-color-warning-light-8: #4f4120;
+    --el-color-warning-light-9: #322b17;
+    --el-color-warning-dark-2: #ffdb72;
+    --el-color-danger: #ff5c5c;
+    --el-color-danger-light-3: #d44c4c;
+    --el-color-danger-light-5: #a53c3c;
+    --el-color-danger-light-7: #6f2c2c;
+    --el-color-danger-light-8: #512424;
+    --el-color-danger-light-9: #341a1a;
+    --el-color-danger-dark-2: #ff7f7f;
+    --el-color-info: #8fa297;
+    --el-color-info-light-3: #75877c;
+    --el-color-info-light-5: #5a6860;
+    --el-color-info-light-7: #3e4842;
+    --el-color-info-light-8: #2f3733;
+    --el-color-info-light-9: #202623;
+    --el-color-info-dark-2: #a7b8ae;
+
+    --el-text-color-primary: #f3f1e6;
+    --el-text-color-regular: #c8d2c9;
+    --el-text-color-secondary: #7e8d84;
+    --el-text-color-placeholder: #58675e;
+    --el-border-color: #34463a;
+    --el-border-color-light: #27362d;
+    --el-border-color-lighter: #1d2922;
+    --el-fill-color: #1b241e;
+    --el-fill-color-light: #151c18;
+    --el-fill-color-lighter: #101612;
+    --el-fill-color-blank: #101512;
+    --el-bg-color: #101512;
+    --el-bg-color-overlay: #161d19;
+    --el-mask-color: rgba(0, 0, 0, 0.72);
+}
+
+body {
+    background: var(--bg);
+}
+
+/* 主区域：半调网点 + 扫描线 + 大斜线三层叠加 */
+.layout {
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.035) 1px, transparent 1.2px) 0 0 / 24px 24px,
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 88px),
+        var(--bg);
+}
+
+.main {
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.045) 1px, transparent 1.2px) 0 0 / 22px 22px,
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 96px),
+        var(--bg);
+}
+
+/* 侧栏：斜纹底 + 荧光绿激活标签 */
+.sidebar {
+    background:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 11px),
+        var(--sidebar);
+    border-right: 1px solid #24332a;
+}
+
+.sidebar::after {
+    height: 58px;
+    background:
+        repeating-linear-gradient(135deg,
+            #c7ff3f 0 5px, #0b100e 5px 10px,
+            #ff8a1f 10px 15px, #0b100e 15px 20px);
+    opacity: 0.32;
+    border-top: 1px solid #24332a;
+}
+
+.logo {
+    height: 72px;
+    background: #050807;
+    border-bottom: 1px solid #24332a;
+    padding: 0 18px;
+}
+
+.logo-mark {
+    width: 34px;
+    height: 34px;
+    background: var(--primary);
+    color: #080c09;
+    border: none;
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+    font-family: "Bahnschrift", "Arial Black", Impact, sans-serif;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 900;
+    transform: skewX(-5deg);
+}
+
+.logo-text {
+    display: block;
+    line-height: 1.05;
+    font-family: "Bahnschrift", "Arial Black", Impact, sans-serif;
+    font-style: italic;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #f3f1e6;
+}
+
+.logo-text em {
+    color: var(--primary);
+    margin-left: 0;
+}
+
+.logo-text small {
+    display: block;
+    margin-top: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 8px;
+    letter-spacing: 1.8px;
+    color: #75857b;
+}
+
+.sidebar .el-menu-item {
+    height: 38px;
+    line-height: 38px;
+    margin: 3px 10px;
+    border-left: 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    color: #97a69c;
+}
+
+.sidebar .el-menu-item:hover {
+    color: var(--primary) !important;
+    background: rgba(199, 255, 63, 0.09) !important;
+}
+
+.sidebar .el-menu-item.is-active {
+    background: var(--primary) !important;
+    color: #080c09 !important;
+    font-weight: 800;
+    border-left: 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+}
+
+.sidebar .el-menu-item-group__title {
+    color: #6b7c71 !important;
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 2px;
+    font-size: 9px;
+}
+
+.sidebar .el-menu-item-group__title::before {
+    content: "// ";
+    color: var(--accent);
+    opacity: 0.9;
+}
+
+/* 顶栏：警示斜纹 + 粗斜体标题 */
+.header {
+    height: 62px;
+    background: rgba(7, 11, 9, 0.94);
+    border-bottom: 1px solid #2a3a30;
+    backdrop-filter: blur(8px);
+}
+
+.header-title {
+    font-family: "Bahnschrift", "Arial Black", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    transform: skewX(-5deg);
+    color: var(--ink);
+}
+
+.header-title::before {
+    content: "//";
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: -2px;
+}
+
+.header::after {
+    left: 28px;
+    bottom: -1px;
+    width: 230px;
+    height: 5px;
+    background: repeating-linear-gradient(135deg,
+        #c7ff3f 0 6px, #070a09 6px 12px,
+        #ff8a1f 12px 18px, #070a09 18px 24px);
+    opacity: 0.7;
+}
+
+.header-user {
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.2px;
+}
+
+.header-user .el-button {
+    font-family: "Bahnschrift", "Arial Narrow", sans-serif;
+    font-style: italic;
+    font-weight: 700;
+}
+
+/* 卡片：双切角 + 警示斜纹角标 + 荧光边 */
+.page-card {
+    position: relative;
+    border: 1px solid #304339;
+    border-left: 2px solid rgba(199, 255, 63, 0.45);
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+    background:
+        radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1.2px) 0 0 / 9px 9px,
+        linear-gradient(180deg, #111813 0%, #0e1411 100%);
+    padding: 20px 22px;
+}
+
+.page-card::after {
+    width: 22px;
+    height: 22px;
+    background: repeating-linear-gradient(135deg,
+        #ff8a1f 0 3px, transparent 3px 7px,
+        #c7ff3f 7px 10px, transparent 10px 14px);
+    opacity: 0.8;
+}
+
+.page-title {
+    font-family: "Bahnschrift", "Arial Black", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    transform: skewX(-5deg);
+    margin-bottom: 16px;
+}
+
+.page-title::before {
+    content: "//";
+    color: var(--accent);
+    font-size: 15px;
+    letter-spacing: -2px;
+    transform: skewX(5deg);
+}
+
+.page-sub {
+    color: #8b9c91;
+    font-size: 12px;
+}
+
+/* 欢迎区：巨型水印 + 荧光斜纹切面 */
+.welcome-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #304339;
+    border-left: 4px solid var(--primary);
+    clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.06) 1px, transparent 1.2px) 0 0 / 12px 12px,
+        linear-gradient(110deg, #121a15 0%, #0d1310 62%, #151b10 100%);
+    padding: 24px 26px;
+}
+
+.welcome-card::before {
+    content: "OPS//";
+    position: absolute;
+    right: 190px;
+    top: -26px;
+    z-index: 0;
+    font-family: "Bahnschrift", "Arial Black", Impact, sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 108px;
+    line-height: 1;
+    letter-spacing: -6px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(199, 255, 63, 0.13);
+    pointer-events: none;
+}
+
+.welcome-card::after {
+    width: 250px;
+    background: repeating-linear-gradient(135deg,
+        transparent 0 10px, rgba(199, 255, 63, 0.16) 10px 11px,
+        transparent 11px 22px, rgba(255, 138, 31, 0.14) 22px 23px);
+    clip-path: polygon(35% 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 0.9;
+}
+
+.welcome-title {
+    font-family: "Bahnschrift", "Arial Black", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 25px;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+}
+
+.welcome-sub {
+    color: #9bada1;
+}
+
+/* 指标卡：半调网点 + 荧光斜条 */
+.stat-grid {
+    gap: 14px;
+}
+
+.stat-card {
+    position: relative;
+    border: 1px solid #304339;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.08) 1px, transparent 1.2px) top right / 7px 7px no-repeat,
+        linear-gradient(180deg, #121915 0%, #0d1310 100%);
+    padding: 16px 18px 15px 20px;
+}
+
+.stat-card::before {
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    background: var(--primary);
+    transform: skewX(-14deg);
+    opacity: 1;
+}
+
+.stat-card::after {
+    width: 44px;
+    height: 30px;
+    background: none;
+    border-top: 2px solid var(--accent);
+    border-right: 1px solid rgba(199, 255, 63, 0.45);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 78% 100%);
+    opacity: 0.7;
+}
+
+.stat-label {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: #8a9b90;
+}
+
+.stat-value {
+    font-family: "Bahnschrift", "Arial Black", "Arial Narrow", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 32px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    text-shadow: 2px 2px 0 rgba(199, 255, 63, 0.12);
+}
+
+.stat-hint {
+    font-family: Consolas, monospace;
+    color: #68776e;
+}
+
+/* 链接与按钮：荧光绿硬按钮 */
+.el-button {
+    border-radius: 0;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    border-color: #3a4d40;
+    background: #0d1310;
+    color: var(--ink-2);
+}
+
+.el-button:hover,
+.el-button:focus {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #131c15;
+}
+
+.el-button--primary {
+    --el-button-bg-color: var(--primary);
+    --el-button-border-color: var(--primary);
+    --el-button-text-color: #070b08;
+    --el-button-hover-bg-color: #d8ff70;
+    --el-button-hover-border-color: #d8ff70;
+    --el-button-hover-text-color: #070b08;
+    --el-button-active-bg-color: var(--primary-dark);
+    --el-button-active-border-color: var(--primary-dark);
+    --el-button-active-text-color: #070b08;
+    color: #070b08 !important;
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    font-weight: 900;
+    box-shadow: 0 0 18px rgba(199, 255, 63, 0.16);
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+    color: #070b08 !important;
+    background: #d8ff70 !important;
+    border-color: #d8ff70 !important;
+}
+
+.el-button--primary.is-disabled,
+.el-button--primary.is-disabled:hover {
+    color: #283016 !important;
+    background: #5f7429 !important;
+    border-color: #5f7429 !important;
+    box-shadow: none;
+}
+
+.el-button.is-link {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    clip-path: none;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--primary) !important;
+}
+
+.el-button.is-link.el-button--primary {
+    color: var(--primary) !important;
+    background: transparent !important;
+}
+
+.el-button.is-link.el-button--success {
+    color: var(--success) !important;
+}
+
+.el-button.is-link.el-button--warning {
+    color: var(--warning) !important;
+}
+
+.el-button.is-link.el-button--danger {
+    color: var(--danger) !important;
+}
+
+.el-button.is-link:hover {
+    background: transparent !important;
+    color: #ffffff !important;
+}
+
+/* 表单：内凹暗色 + 切角 */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+    background: #080d0a;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #314237 inset;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+    box-shadow: 0 0 0 1px var(--primary) inset !important;
+}
+
+.el-input__inner,
+.el-textarea__inner,
+.el-select__placeholder {
+    color: #e1e8df;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+}
+
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder {
+    color: #5c6d62;
+}
+
+/* 表格：黑底 + 荧光表头 + 细斜纹 */
+.el-table {
+    --el-table-header-bg-color: #080d0a;
+    --el-table-header-text-color: #aebfb3;
+    --el-table-row-hover-bg-color: #172219;
+    --el-table-border-color: #26372d;
+    --el-table-text-color: #c8d2c9;
+    --el-table-bg-color: #0f1512;
+    --el-table-tr-bg-color: #0f1512;
+    --el-table-expanded-cell-bg-color: #0f1512;
+    background: #0f1512;
+    border: 1px solid #26372d;
+}
+
+.el-table th.el-table__cell {
+    background-color: #080d0a;
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(199, 255, 63, 0.06) 7px 8px);
+    border-bottom: 1px solid #3a4d40 !important;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.el-table td.el-table__cell {
+    border-bottom-color: #1f2c24;
+}
+
+.el-table__body tr:hover > td.el-table__cell {
+    background: #162018 !important;
+}
+
+.el-table__empty-text {
+    color: #728278;
+    font-family: Consolas, monospace;
+}
+
+/* 标签：贴纸式斜切 */
+.el-tag {
+    border-radius: 0;
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    border: none;
+    font-family: Consolas, "Arial Narrow", monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* 描述列表与抽屉/弹窗 */
+.el-descriptions__label {
+    background: #080d0a !important;
+    color: #9fb1a5 !important;
+    font-family: Consolas, monospace;
+    letter-spacing: 0.6px;
+}
+
+.el-descriptions__content {
+    background: #0f1512;
+    color: #d8e1d9;
+}
+
+.el-dialog,
+.el-message-box {
+    border-radius: 0;
+    border: 1px solid #3a4d40;
+    border-top: 3px solid var(--primary);
+    background: #0d1310;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+
+.el-dialog__title,
+.el-message-box__title {
+    font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+.el-drawer {
+    background: #0d1310;
+    border-left: 1px solid #3a4d40;
+}
+
+.el-drawer__header {
+    border-bottom: 1px solid #26372d;
+    color: var(--ink);
+    font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 800;
+}
+
+.el-overlay {
+    backdrop-filter: blur(2px);
+}
+
+/* 分页：当前页荧光斜切 */
+.el-pagination {
+    --el-pagination-button-bg-color: #141c16;
+    --el-pagination-hover-color: var(--primary);
+    --el-pagination-text-color: #9bada1;
+    --el-pagination-button-disabled-bg-color: #0b100d;
+    font-family: Consolas, monospace;
+}
+
+.el-pager li {
+    border-radius: 0;
+}
+
+.el-pager li.is-active {
+    background: var(--primary) !important;
+    color: #070b08 !important;
+    font-weight: 800;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.el-pagination button {
+    border-radius: 0;
+    background: #141c16;
+}
+
+/* 弹层 / 下拉 */
+.el-popper.is-light,
+.el-popper.is-light .el-popper__arrow::before {
+    background: #0f1512;
+    border-color: #3a4d40;
+}
+
+.el-select-dropdown__item.is-hovering {
+    background: #1b271f;
+}
+
+.el-select-dropdown__item.is-selected {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.el-picker-panel {
+    background: #0f1512;
+    border-color: #3a4d40;
+}
+
+.el-message {
+    background: #0d1310;
+    border: 1px solid #3a4d40;
+    border-left: 4px solid var(--primary);
+    color: var(--ink);
+    font-family: Consolas, "Microsoft YaHei", monospace;
+}
+
+/* 登录页：荧光斜纹街区海报 */
+.login-page {
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.12) 1px, transparent 1.4px) 0 0 / 22px 22px,
+        repeating-linear-gradient(120deg, rgba(199, 255, 63, 0.055) 0 1px, transparent 1px 82px),
+        repeating-linear-gradient(60deg, rgba(255, 138, 31, 0.035) 0 1px, transparent 1px 118px),
+        linear-gradient(135deg, #040705 0%, #0a100c 52%, #121b13 100%);
+}
+
+.login-card {
+    position: relative;
+    border: 1px solid #3a4d40;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+    background: #0c1210;
+    filter: drop-shadow(0 26px 55px rgba(0, 0, 0, 0.65));
+}
+
+.login-brand {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(rgba(199, 255, 63, 0.1) 1px, transparent 1.4px) 0 0 / 16px 16px,
+        linear-gradient(160deg, #0b130e 0%, #122016 100%);
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+    padding: 46px 38px;
+}
+
+.login-brand::before {
+    content: "ARENA";
+    position: absolute;
+    left: -12px;
+    bottom: -34px;
+    font-family: "Bahnschrift", "Arial Black", Impact, sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 112px;
+    line-height: 1;
+    letter-spacing: -6px;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(199, 255, 63, 0.1);
+    pointer-events: none;
+}
+
+.login-brand::after {
+    right: 44px;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, var(--primary), transparent);
+    opacity: 0.7;
+}
+
+.brand-mark {
+    position: relative;
+    z-index: 1;
+    width: 52px;
+    height: 52px;
+    background: var(--primary);
+    color: #060a07;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    font-family: "Bahnschrift", "Arial Black", Impact, sans-serif;
+    font-size: 25px;
+    font-style: italic;
+    font-weight: 900;
+    transform: skewX(-5deg);
+}
+
+.login-brand h1 {
+    position: relative;
+    z-index: 1;
+    font-family: "Bahnschrift", "Arial Black", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: 0.4px;
+    color: #f3f1e6;
+    text-shadow: 3px 3px 0 rgba(255, 138, 31, 0.25);
+}
+
+.login-brand h1::before {
+    content: "// ";
+    color: var(--accent);
+    font-size: 23px;
+    letter-spacing: -2px;
+}
+
+.login-brand h1::after {
+    content: "TACTICAL OPS INTERFACE // 07";
+    display: block;
+    margin-top: 10px;
+    font-family: Consolas, "Courier New", monospace;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 9px;
+    letter-spacing: 2.2px;
+    color: var(--primary);
+    opacity: 0.75;
+    text-shadow: none;
+}
+
+.brand-sub {
+    position: relative;
+    z-index: 1;
+    color: #a4b6a9;
+}
+
+.brand-points {
+    position: relative;
+    z-index: 1;
+}
+
+.brand-points li {
+    color: #c8d5cb;
+}
+
+.brand-points li::before {
+    background: var(--accent);
+    width: 8px;
+    height: 4px;
+    transform: skewX(-20deg);
+}
+
+.brand-footer {
+    position: relative;
+    z-index: 1;
+    color: #6e7f74;
+    font-family: Consolas, monospace;
+    letter-spacing: 1.4px;
+}
+
+.login-panel {
+    background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 4px),
+        #0c1210;
+    padding: 38px 40px;
+}
+
+.login-panel h2 {
+    font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 24px;
+    color: var(--ink);
+}
+
+.login-panel h2::before {
+    content: "// ";
+    color: var(--primary);
+    font-family: Consolas, monospace;
+    font-style: normal;
+    letter-spacing: -2px;
+}
+
+.quick-account {
+    position: relative;
+    background: #080d0a;
+    border: 1px solid #2f4136;
+    border-left: 3px solid var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    color: #84958a;
+}
+
+.quick-account b {
+    color: #eef0e4;
+    font-family: "Bahnschrift", "Arial Narrow", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    letter-spacing: 0.3px;
+    font-size: 13px;
+}
+
+.quick-account:hover {
+    border-color: var(--primary);
+    border-left-color: var(--primary);
+    background: #121a13;
+}
+
+.login-tip {
+    color: #7d8e83;
+    font-family: Consolas, monospace;
+}
+
+.submit-btn {
+    font-family: "Bahnschrift", "Arial Black", "Microsoft YaHei", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 3px;
+    height: 44px;
+}
+
+/* 其他通用小元素 */
+.json-block {
+    background: #050806;
+    border: 1px solid #2f4136;
+    border-left: 3px solid var(--primary);
+    color: #b9c9be;
+    font-family: Consolas, monospace;
+}
+
+.link-btn {
+    font-family: "Bahnschrift", "Arial Narrow", sans-serif;
+    font-style: italic;
+    font-weight: 700;
+}
+
+.el-badge__content {
+    border-radius: 0;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    background: var(--accent);
+    color: #0b0d09;
+    font-weight: 800;
+}
+
+.el-loading-mask {
+    background-color: rgba(4, 8, 5, 0.78);
+}
+
+.el-loading-spinner .path {
+    stroke: var(--primary);
+}
+
+/* 滚动条也换成荧光色 */
+::-webkit-scrollbar-thumb {
+    background: #2b3d31;
+    border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+@media (max-width: 900px) {
+    .welcome-card::before {
+        display: none;
+    }
+
+    .header-title {
+        font-size: 15px;
+    }
+
+    .stat-value {
+        font-size: 27px;
+    }
+}

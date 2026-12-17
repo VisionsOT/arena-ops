@@ -5,7 +5,7 @@
                 <el-aside width="220px" class="sidebar">
                     <div class="logo">
                         <span class="logo-mark">A</span>
-                        <span class="logo-text">ARENA<em>/OPS</em></span>
+                        <span class="logo-text">ARENA<em>/OPS</em><small>CONTROL DECK // 07</small></span>
                     </div>
                     <el-menu :default-active="activePath" router>
                         <template v-for="g in menus" :key="g.title">

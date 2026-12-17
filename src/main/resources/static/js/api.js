@@ -74,41 +74,41 @@
     };
 
     window.ArenaPalette = {
-        primary: '#6eb596',
-        accent: '#d08a5a',
-        blue: '#6f93b8',
-        danger: '#d06a5c',
-        success: '#5fa885',
-        gold: '#c9a86a',
-        muted: '#7e8e84'
+        primary: '#c7ff3f',
+        accent: '#ff8a1f',
+        blue: '#5de8ff',
+        danger: '#ff5c5c',
+        success: '#9dff5c',
+        gold: '#ffe066',
+        muted: '#7d8c83'
     };
 
     if (window.echarts) {
         window.echarts.registerTheme('arena', {
-            color: ['#6eb596', '#d08a5a', '#6f93b8', '#c9a86a', '#8aa37a', '#d06a5c'],
+            color: ['#c7ff3f', '#ff8a1f', '#5de8ff', '#ff5c8a', '#ffe066', '#9dff5c'],
             backgroundColor: 'transparent',
             textStyle: {
-                fontFamily: '"Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif',
-                color: '#bcc7bf'
+                fontFamily: '"Bahnschrift", "Microsoft YaHei", "PingFang SC", sans-serif',
+                color: '#c8d2c9'
             },
-            legend: {textStyle: {color: '#a8b5ac', fontSize: 12}},
+            legend: {textStyle: {color: '#b8c7bd', fontSize: 12}},
             tooltip: {
-                backgroundColor: '#0a0f0d',
-                borderColor: '#2a3830',
+                backgroundColor: '#050806',
+                borderColor: '#c7ff3f',
                 borderWidth: 1,
-                textStyle: {color: '#e9e4d6', fontSize: 12}
+                textStyle: {color: '#f3f1e6', fontSize: 12}
             },
             categoryAxis: {
-                axisLine: {lineStyle: {color: '#3a4a41'}},
-                axisTick: {lineStyle: {color: '#3a4a41'}},
-                axisLabel: {color: '#819087', fontSize: 11},
+                axisLine: {lineStyle: {color: '#44584a'}},
+                axisTick: {lineStyle: {color: '#44584a'}},
+                axisLabel: {color: '#8a9b90', fontSize: 11},
                 splitLine: {show: false}
             },
             valueAxis: {
                 axisLine: {show: false},
                 axisTick: {show: false},
-                axisLabel: {color: '#819087', fontSize: 11},
-                splitLine: {lineStyle: {color: '#202c25'}}
+                axisLabel: {color: '#8a9b90', fontSize: 11},
+                splitLine: {lineStyle: {color: '#1e2b23'}}
             }
         });
     }
