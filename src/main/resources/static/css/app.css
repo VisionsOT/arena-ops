@@ -781,6 +781,261 @@ body {
     color: var(--ink);
 }
 
+/* ---------- 斜线 / 切角设计语言 ---------- */
+.layout {
+    background:
+        repeating-linear-gradient(120deg, rgba(238, 229, 213, 0.012) 0 1px, transparent 1px 84px),
+        var(--bg);
+}
+
+.main {
+    background:
+        repeating-linear-gradient(120deg, rgba(238, 229, 213, 0.014) 0 1px, transparent 1px 72px),
+        var(--bg);
+}
+
+/* 侧栏底部斜线装饰 */
+.sidebar {
+    position: relative;
+}
+
+.sidebar::after {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    height: 62px;
+    background:
+        repeating-linear-gradient(135deg, transparent 0 7px, rgba(208, 138, 90, 0.17) 7px 8px),
+        linear-gradient(180deg, rgba(208, 138, 90, 0.03), transparent);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    opacity: 0.9;
+}
+
+/* 面包屑标题与菜单分组统一使用双斜线 */
+.header {
+    position: relative;
+}
+
+.header-title::before {
+    content: "//";
+    color: var(--accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    margin-right: 8px;
+    opacity: 0.85;
+}
+
+.header::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    bottom: -1px;
+    width: 150px;
+    height: 4px;
+    background: repeating-linear-gradient(135deg, var(--accent) 0 1px, transparent 1px 6px);
+    opacity: 0.32;
+    pointer-events: none;
+}
+
+.sidebar .el-menu-item-group__title::before {
+    content: "// ";
+    color: var(--accent);
+    opacity: 0.7;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+/* 激活菜单项右端斜切，像一条被推入的标签 */
+.sidebar .el-menu-item {
+    border-left: 2px solid transparent;
+}
+
+.sidebar .el-menu-item.is-active {
+    border-left-color: var(--accent);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+    background: linear-gradient(90deg, rgba(208, 138, 90, 0.22), rgba(208, 138, 90, 0.07)) !important;
+}
+
+/* 页面卡片统一右上切角，并叠一小块斜线角标 */
+.page-card {
+    position: relative;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.014), transparent 45%),
+        var(--surface);
+}
+
+.page-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(208, 138, 90, 0.55) 3px 4px);
+    pointer-events: none;
+}
+
+.page-title::before {
+    content: "//";
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+    transform: translateY(-1px);
+}
+
+/* 欢迎区：右侧斜线切面 */
+.welcome-card {
+    position: relative;
+    overflow: hidden;
+    border-left: 3px solid var(--primary);
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+
+.welcome-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 220px;
+    height: 100%;
+    background: repeating-linear-gradient(135deg, transparent 0 9px, rgba(208, 138, 90, 0.13) 9px 10px);
+    clip-path: polygon(42% 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 指标卡：切角 + 顶部斜线纹理，左侧指标条改为倾斜平行四边形 */
+.stat-card {
+    position: relative;
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    background:
+        repeating-linear-gradient(135deg, transparent 0 8px, rgba(238, 229, 213, 0.025) 8px 9px) top right / 74px 24px no-repeat,
+        var(--surface);
+}
+
+.stat-card::before {
+    left: 3px;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    transform: skewX(-12deg);
+    transform-origin: top;
+    opacity: 0.9;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    background: repeating-linear-gradient(135deg, transparent 0 2px, rgba(208, 138, 90, 0.6) 2px 3px);
+    pointer-events: none;
+}
+
+/* 标签改平行四边形，表格头加淡斜纹 */
+.el-tag {
+    border-radius: 0;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    border-color: transparent;
+}
+
+.el-table th.el-table__cell {
+    background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(238, 229, 213, 0.03) 7px 8px);
+}
+
+/* 主按钮切两角，形成硬朗的机械感 */
+.el-button--primary {
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+/* 分页当前页 */
+.el-pager li.is-active {
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+/* 登录页：斜纹背景 + 品牌区右缘斜切 */
+.login-page {
+    background:
+        repeating-linear-gradient(120deg, rgba(238, 229, 213, 0.026) 0 1px, transparent 1px 96px),
+        radial-gradient(circle at 12% 18%, rgba(79, 157, 128, 0.13), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(208, 138, 90, 0.09), transparent 38%),
+        linear-gradient(140deg, #070b09 0%, #0c1410 55%, #101a15 100%);
+}
+
+.login-card {
+    border-radius: 2px;
+}
+
+.login-brand {
+    position: relative;
+    clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%);
+}
+
+.login-brand::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 28px;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg, transparent, rgba(208, 138, 90, 0.55), transparent);
+    transform: skewX(-7deg);
+    transform-origin: top;
+    pointer-events: none;
+}
+
+.login-brand h1::before {
+    content: "// ";
+    color: var(--accent);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 20px;
+    letter-spacing: -2px;
+    font-weight: 700;
+}
+
+.quick-account {
+    border-radius: 0;
+    border-left: 2px solid rgba(208, 138, 90, 0.45);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+}
+
+/* 品牌方块切角 */
+.logo-mark,
+.brand-mark {
+    border: none;
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+    background: linear-gradient(135deg, rgba(208, 138, 90, 0.25), rgba(208, 138, 90, 0.07));
+    box-shadow: inset 0 0 0 1px rgba(208, 138, 90, 0.65);
+}
+
+.brand-mark {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
 @media (max-width: 1000px) {
     .two-col {
         grid-template-columns: 1fr;
