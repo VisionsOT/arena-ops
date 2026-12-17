@@ -1,0 +1,140 @@
+{
+  "source": "Kaggle: paololol/league-of-legends-ranked-matches",
+  "sourceUrl": "https://www.kaggle.com/datasets/paololol/league-of-legends-ranked-matches",
+  "licenseNote": "Other (specified in description); data ultimately belongs to Riot Games",
+  "realFile": "matches.csv (not committed, .runtime/external-data/lol/)",
+  "synthFile": "sql/data/matches.csv (dataset ced58c71)",
+  "realRows": 184069,
+  "realRankedRows": 161078,
+  "synthRows": 5000,
+  "comparison": "对局时长 duration_sec / duration（秒）；真实侧取 queueid=420 排位",
+  "realDuration": {
+    "n": 161078,
+    "mean": 1823.5615,
+    "std": 509.5961,
+    "min": 190.0,
+    "p05": 1120.0,
+    "p25": 1538.0,
+    "median": 1830.0,
+    "p75": 2134.0,
+    "p95": 2615.0,
+    "max": 4991.0
+  },
+  "synthDuration": {
+    "n": 5000,
+    "mean": 1201.6,
+    "std": 238.8718,
+    "min": 427.0,
+    "p05": 809.0,
+    "p25": 1039.0,
+    "median": 1203.0,
+    "p75": 1362.0,
+    "p95": 1598.05,
+    "max": 2034.0
+  },
+  "ks": {
+    "statistic": 0.6759,
+    "pValue": 0.0
+  },
+  "histogram300s": [
+    {
+      "binStartSec": 0,
+      "binEndSec": 300,
+      "synthPct": 0.0,
+      "realPct": 2.8
+    },
+    {
+      "binStartSec": 300,
+      "binEndSec": 600,
+      "synthPct": 0.54,
+      "realPct": 0.03
+    },
+    {
+      "binStartSec": 600,
+      "binEndSec": 900,
+      "synthPct": 9.96,
+      "realPct": 0.41
+    },
+    {
+      "binStartSec": 900,
+      "binEndSec": 1200,
+      "synthPct": 38.92,
+      "realPct": 2.98
+    },
+    {
+      "binStartSec": 1200,
+      "binEndSec": 1500,
+      "synthPct": 40.34,
+      "realPct": 16.09
+    },
+    {
+      "binStartSec": 1500,
+      "binEndSec": 1800,
+      "synthPct": 9.5,
+      "realPct": 24.91
+    },
+    {
+      "binStartSec": 1800,
+      "binEndSec": 2100,
+      "synthPct": 0.74,
+      "realPct": 25.38
+    },
+    {
+      "binStartSec": 2100,
+      "binEndSec": 2400,
+      "synthPct": 0.0,
+      "realPct": 16.29
+    },
+    {
+      "binStartSec": 2400,
+      "binEndSec": 2700,
+      "synthPct": 0.0,
+      "realPct": 7.52
+    },
+    {
+      "binStartSec": 2700,
+      "binEndSec": 3000,
+      "synthPct": 0.0,
+      "realPct": 2.52
+    },
+    {
+      "binStartSec": 3000,
+      "binEndSec": 3300,
+      "synthPct": 0.0,
+      "realPct": 0.79
+    },
+    {
+      "binStartSec": 3300,
+      "binEndSec": 3600,
+      "synthPct": 0.0,
+      "realPct": 0.2
+    }
+  ],
+  "realDistributions": {
+    "platformTop": {
+      "EUW1": 174020,
+      "NA1": 9037,
+      "EUN1": 675,
+      "TR1": 337
+    },
+    "queueTop": {
+      "420": 161078,
+      "440": 11560,
+      "4": 5345,
+      "410": 3827,
+      "9": 1216
+    },
+    "season": {
+      "3": 1999,
+      "4": 378,
+      "5": 3286,
+      "6": 509,
+      "7": 4043,
+      "8": 173854
+    }
+  },
+  "notes": [
+    "文档 05 原文写“9 万场”，当前 Kaggle 版本实际有 184,069 场、其中排位队列 420 共 161078 场。",
+    "已下载的 matches.csv 不含 winner/KDA，因此这一步只比较对局时长；胜率与 KDA 需下载 stats1.csv、teamstats.csv 后补做。"
+  ]
+}
