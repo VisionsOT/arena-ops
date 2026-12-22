@@ -35,4 +35,13 @@ public interface PlayerMapper {
     List<Map<String, Object>> findGroundTruth(@Param("datasetVersion") String datasetVersion);
 
     int countAll();
+
+    /** 导入用：批量查询已存在的 game_uid */
+    List<String> findExistingGameUids(@Param("uids") List<String> uids);
+
+    /** 导入用：按 game_uid 批量查回主键 */
+    List<Player> findByGameUids(@Param("uids") List<String> uids);
+
+    /** 导入用：批量插入（调用方保证 uid 不重复） */
+    int insertBatch(@Param("list") List<Player> players);
 }

@@ -70,4 +70,28 @@
              #{qualityScore}, #{anomalyFlag}, #{datasetVersion})
     </insert>
 
+    <select id="findExistingMatchUids" resultType="string">
+        SELECT match_uid FROM game_match
+        WHERE match_uid IN
+        <foreach collection="uids" item="u" open="(" separator="," close=")">#{u}</foreach>
+    </select>
+
+    <select id="findByMatchUids" resultType="com.arenaops.entity.GameMatch">
+        SELECT id, match_uid, start_time, dataset_version
+        FROM game_match
+        WHERE match_uid IN
+        <foreach collection="uids" item="u" open="(" separator="," close=")">#{u}</foreach>
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO game_match
+            (match_uid, mode, start_time, duration_sec, winning_team, avg_mmr, mmr_gap,
+             quality_score, anomaly_flag, dataset_version)
+        VALUES
+        <foreach collection="list" item="m" separator=",">
+            (#{m.matchUid}, #{m.mode}, #{m.startTime}, #{m.durationSec}, #{m.winningTeam},
+             #{m.avgMmr}, #{m.mmrGap}, #{m.qualityScore}, #{m.anomalyFlag}, #{m.datasetVersion})
+        </foreach>
+    </insert>
+
 </mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.arenaops.mapper.MatchPlayerMapper">
+
+    <insert id="insertIgnoreBatch">
+        INSERT IGNORE INTO match_player
+            (match_id, player_id, team, role_name, hero_id, result, kills, deaths, assists,
+             accuracy, apm, damage, gold, event_count)
+        VALUES
+        <foreach collection="list" item="p" separator=",">
+            (#{p.matchId}, #{p.playerId}, #{p.team}, #{p.roleName}, #{p.heroId}, #{p.result},
+             #{p.kills}, #{p.deaths}, #{p.assists}, #{p.accuracy}, #{p.apm}, #{p.damage},
+             #{p.gold}, #{p.eventCount})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -30,4 +30,13 @@ public interface GameMatchMapper {
 
     /** 幂等导入：match_uid 唯一键 + INSERT IGNORE */
     int insertIgnore(GameMatch match);
+
+    /** 导入用：批量查询已存在的 match_uid */
+    List<String> findExistingMatchUids(@Param("uids") List<String> uids);
+
+    /** 导入用：按 match_uid 批量查回主键 */
+    List<GameMatch> findByMatchUids(@Param("uids") List<String> uids);
+
+    /** 导入用：批量插入（调用方保证 match_uid 不重复） */
+    int insertBatch(@Param("list") List<GameMatch> matches);
 }

@@ -77,4 +77,28 @@
         SELECT COUNT(1) FROM player
     </select>
 
+    <select id="findExistingGameUids" resultType="string">
+        SELECT game_uid FROM player
+        WHERE game_uid IN
+        <foreach collection="uids" item="u" open="(" separator="," close=")">#{u}</foreach>
+    </select>
+
+    <select id="findByGameUids" resultType="com.arenaops.entity.Player">
+        SELECT id, game_uid, nickname, region, status, dataset_version
+        FROM player
+        WHERE game_uid IN
+        <foreach collection="uids" item="u" open="(" separator="," close=")">#{u}</foreach>
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO player
+            (game_uid, nickname, region, level, mmr, mmr_sigma, matches_played,
+             win_count, report_count_30d, status, dataset_version)
+        VALUES
+        <foreach collection="list" item="p" separator=",">
+            (#{p.gameUid}, #{p.nickname}, #{p.region}, #{p.level}, #{p.mmr}, #{p.mmrSigma},
+             #{p.matchesPlayed}, #{p.winCount}, #{p.reportCount30d}, #{p.status}, #{p.datasetVersion})
+        </foreach>
+    </insert>
+
 </mapper>

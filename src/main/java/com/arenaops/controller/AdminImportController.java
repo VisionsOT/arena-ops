@@ -5,6 +5,7 @@ import com.arenaops.annotation.RequireRole;
 import com.arenaops.common.Result;
 import com.arenaops.service.ImportService;
 import com.arenaops.vo.ImportPreviewVO;
+import com.arenaops.vo.ImportResultVO;
 import com.arenaops.vo.ImportTemplateVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -53,5 +54,24 @@ public class AdminImportController {
             all.add(file);
         }
         return Result.ok(importService.preview(gameCode, datasetVersion, all));
+    }
+
+    @PostMapping(value = "/imports", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @RequireRole({"ADMIN"})
+    @OpLog(module = "IMPORT", action = "IMPORT")
+    public Result<ImportResultVO> importPackage(
+            @RequestParam(value = "gameCode", defaultValue = "LOL") String gameCode,
+            @RequestParam(value = "datasetVersion", required = false) String datasetVersion,
+            @RequestParam(value = "jobId", required = false) Long jobId,
+            @RequestParam(value = "files", required = false) MultipartFile[] files,
+            @RequestParam(value = "file", required = false) MultipartFile file) {
+        List<MultipartFile> all = new ArrayList<>();
+        if (files != null) {
+            Collections.addAll(all, files);
+        }
+        if (file != null) {
+            all.add(file);
+        }
+        return Result.ok(importService.importPackage(gameCode, datasetVersion, jobId, all));
     }
 }
