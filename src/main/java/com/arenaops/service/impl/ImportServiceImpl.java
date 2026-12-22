@@ -73,9 +73,9 @@ public class ImportServiceImpl implements ImportService {
             new HashSet<>(Arrays.asList("LOL", "GENERIC"));
     private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
-    private static final int MAX_ROWS_PER_FILE = 50000;
-    private static final long MAX_FILE_BYTES = 10L * 1024 * 1024;
-    private static final long MAX_PACKAGE_BYTES = 30L * 1024 * 1024;
+    private static final int MAX_ROWS_PER_FILE = 250000;
+    private static final long MAX_FILE_BYTES = 20L * 1024 * 1024;
+    private static final long MAX_PACKAGE_BYTES = 50L * 1024 * 1024;
     /** 与 player/game_match 等业务表的 dataset_version VARCHAR(16) 保持一致 */
     private static final int MAX_VERSION_LENGTH = 16;
     private static final int BATCH_SIZE = 500;
@@ -963,7 +963,7 @@ public class ImportServiceImpl implements ImportService {
             }
             if (lower.endsWith(".zip")) {
                 if (f.getSize() > MAX_PACKAGE_BYTES) {
-                    throw new BusinessException(ErrorCode.BAD_REQUEST, "zip 包不能超过 30MB");
+                    throw new BusinessException(ErrorCode.BAD_REQUEST, "zip 包不能超过 50MB");
                 }
                 try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(f.getBytes()), StandardCharsets.UTF_8)) {
                     ZipEntry entry;
@@ -996,7 +996,7 @@ public class ImportServiceImpl implements ImportService {
                 try {
                     byte[] bytes = f.getBytes();
                     if (bytes.length > MAX_FILE_BYTES) {
-                        throw new BusinessException(ErrorCode.BAD_REQUEST, original + " 不能超过 10MB");
+                        throw new BusinessException(ErrorCode.BAD_REQUEST, original + " 不能超过 20MB");
                     }
                     put(data, logical, original, bytes);
                 } catch (IOException e) {
@@ -1009,14 +1009,14 @@ public class ImportServiceImpl implements ImportService {
                     "未找到 players.csv / matches.csv / match_players.csv，或 zip 内不包含这些文件");
         }
         if (data.totalBytes > MAX_PACKAGE_BYTES) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "导入包总大小不能超过 30MB");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "导入包总大小不能超过 50MB");
         }
         return data;
     }
 
     private void put(PackageData data, String logical, String name, byte[] bytes) {
         if (data.totalBytes + bytes.length > MAX_PACKAGE_BYTES) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "导入包总大小不能超过 30MB");
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "导入包总大小不能超过 50MB");
         }
         data.files.put(logical, new PackageFile(name, bytes));
         data.totalBytes += bytes.length;
@@ -1030,7 +1030,7 @@ public class ImportServiceImpl implements ImportService {
         while ((n = in.read(buf)) > 0) {
             total += n;
             if (total > max) {
-                throw new BusinessException(ErrorCode.BAD_REQUEST, name + " 解压后不能超过 10MB");
+                throw new BusinessException(ErrorCode.BAD_REQUEST, name + " 解压后不能超过 20MB");
             }
             out.write(buf, 0, n);
         }
