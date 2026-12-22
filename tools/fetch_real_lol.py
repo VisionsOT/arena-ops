@@ -50,11 +50,19 @@ def download(name, out_dir, retries=3):
                         buf.write(chunk)
                         got += len(chunk)
                 print('  zip bytes %d' % got, flush=True)
-            z = zipfile.ZipFile(io.BytesIO(buf.getvalue()))
-            members = z.namelist()
-            if name not in members:
-                raise IOError('zip 内没有 %s，实际成员：%s' % (name, members))
-            z.extract(name, out_dir)
+            raw = buf.getvalue()
+            try:
+                z = zipfile.ZipFile(io.BytesIO(raw))
+                members = z.namelist()
+                if name not in members:
+                    raise IOError('zip 内没有 %s，实际成员：%s' % (name, members))
+                z.extract(name, out_dir)
+            except zipfile.BadZipFile:
+                # Kaggle 对小文件/部分文件会直接返回原始 CSV；大文件才包一层 zip
+                if raw.lstrip()[:1] == b'<':
+                    raise IOError('下载返回的是 HTML 而不是数据文件')
+                with open(target, 'wb') as f:
+                    f.write(raw)
             print('  ok   %s -> %s (%d bytes)' % (name, target, os.path.getsize(target)), flush=True)
             return
         except Exception as e:  # 网络抖动时重试
