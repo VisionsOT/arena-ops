@@ -2,8 +2,8 @@
   "source": "Kaggle: paololol/league-of-legends-ranked-matches",
   "sourceUrl": "https://www.kaggle.com/datasets/paololol/league-of-legends-ranked-matches",
   "licenseNote": "Other (specified in description); data ultimately belongs to Riot Games",
-  "realFile": "matches.csv (not committed, .runtime/external-data/lol/)",
-  "synthFile": "sql/data/matches.csv (dataset ced58c71)",
+  "realFile": "matches.csv / participants.csv / stats1.csv / stats2.csv (not committed, .runtime/external-data/lol/)",
+  "synthFile": "sql/data/matches.csv, sql/data/match_players.csv (dataset ced58c71)",
   "realRows": 184069,
   "realRankedRows": 161078,
   "synthRows": 5000,
@@ -135,6 +135,58 @@
   },
   "notes": [
     "文档 05 原文写“9 万场”，当前 Kaggle 版本实际有 184,069 场、其中排位队列 420 共 161078 场。",
-    "已下载的 matches.csv 不含 winner/KDA，因此这一步只比较对局时长；胜率与 KDA 需下载 stats1.csv、teamstats.csv 后补做。"
-  ]
+    "真实 KDA/胜率需要 stats1+stats2+participants 联合；participants 没有稳定的跨局玩家身份（player 仅为每局 1~10）。",
+    "KDA 定义：(kills+assists)/max(1,deaths)；真实侧只取 queue 420。"
+  ],
+  "realKda": {
+    "n": 1610759,
+    "mean": 3.4331,
+    "std": 3.6558,
+    "min": 0.0,
+    "p05": 0.375,
+    "p25": 1.3333,
+    "median": 2.3333,
+    "p75": 4.0,
+    "p95": 11.0,
+    "max": 46.0
+  },
+  "synthKda": {
+    "n": 50000,
+    "mean": 8.1881,
+    "std": 6.7713,
+    "min": 0.0,
+    "p05": 1.6667,
+    "p25": 3.3333,
+    "median": 5.6,
+    "p75": 11.0,
+    "p95": 23.0,
+    "max": 41.0
+  },
+  "kdaKs": {
+    "statistic": 0.4268,
+    "pValue": 0.0
+  },
+  "winRate": {
+    "real": {
+      "participants": 0.5,
+      "team100": 0.5146,
+      "team200": 0.4854,
+      "matches": 161078,
+      "rows": 1610759
+    },
+    "synth": {
+      "participants": 0.5,
+      "team1": 0.5304,
+      "team2": 0.4696,
+      "matches": 5000,
+      "rows": 50000
+    },
+    "note": "真实 team100/200 按 participant player 1~5 / 6~10 分组；合成按 winning_team 1/2"
+  },
+  "statsCoverage": {
+    "statsRows": 1834517,
+    "participantRows": 1834520,
+    "joinedRows": 1834517,
+    "rankedRows": 1610759
+  }
 }
