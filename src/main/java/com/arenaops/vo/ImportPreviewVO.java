@@ -14,6 +14,8 @@ public class ImportPreviewVO {
     private Long jobId;
     private String gameCode;
     private String datasetVersion;
+    /** 包格式：UNIFIED（统一三表 CSV）/ LOL_RAW_MATCH（LoL Kaggle matches.csv 单表） */
+    private String format;
     private boolean valid;
     private List<String> errors = new ArrayList<>();
     private FileSummary players;

@@ -8,6 +8,7 @@ import com.arenaops.entity.GameMatch;
 import com.arenaops.entity.ImportJob;
 import com.arenaops.entity.MatchPlayer;
 import com.arenaops.entity.Player;
+import com.arenaops.game.lol.LolDataMapper;
 import com.arenaops.mapper.DatasetMapper;
 import com.arenaops.mapper.GameMatchMapper;
 import com.arenaops.mapper.ImportJobMapper;
@@ -345,6 +346,8 @@ public class ImportServiceImpl implements ImportService {
 
     private ImportResultVO doImport(String game, String version, Validation v, PackageData pkg, Long jobId) {
         ImportPreviewVO preview = v.preview;
+        boolean raw = LolDataMapper.RAW_MATCH.equals(preview.getFormat());
+        String sourceType = raw ? "REAL_EXTERNAL" : "IMPORTED";
 
         // ---- player ----
         Set<String> playerUidSet = new HashSet<>();
@@ -417,7 +420,9 @@ public class ImportServiceImpl implements ImportService {
         Map<String, Object> manifest = new LinkedHashMap<>();
         manifest.put("datasetVersion", version);
         manifest.put("gameCode", game);
-        manifest.put("sourceType", "IMPORTED");
+        manifest.put("sourceType", sourceType);
+        manifest.put("format", preview.getFormat());
+        manifest.put("kind", raw ? LolDataMapper.RAW_MATCH : "UNIFIED_CSV");
         manifest.put("jobId", jobId);
         manifest.put("importedBy", UserContext.userId());
         manifest.put("importedAt", LocalDateTime.now().format(DT));
@@ -426,8 +431,8 @@ public class ImportServiceImpl implements ImportService {
         Dataset ds = new Dataset();
         ds.setDatasetVersion(version);
         ds.setGameCode(game);
-        ds.setName(truncate(game + " 导入数据集 " + version, 100));
-        ds.setSourceType("IMPORTED");
+        ds.setName(truncate(raw ? "LOL_RAW_MATCH " + version : game + " 导入数据集 " + version, 100));
+        ds.setSourceType(sourceType);
         ds.setSourceUri(truncate(pkg.names, 500));
         ds.setManifestJson(toJson(manifest));
         ds.setStatus("ACTIVE");
@@ -441,6 +446,7 @@ public class ImportServiceImpl implements ImportService {
         res.setJobId(jobId);
         res.setGameCode(game);
         res.setDatasetVersion(version);
+        res.setFormat(preview.getFormat());
         res.setSuccess(true);
         res.setPlayers(fileResult("players.csv", playerTotal, playerInserted, playerSkipped,
                 preview.getPlayers().getInvalid()));
@@ -577,10 +583,14 @@ public class ImportServiceImpl implements ImportService {
 
     private Validation validatePackage(String game, String version, PackageData pkg,
                                        List<String> initialErrors) {
+        if (isRawLolPackage(game, pkg)) {
+            return validateRawLolPackage(game, version, pkg, initialErrors);
+        }
         Validation v = new Validation();
         ImportPreviewVO vo = v.preview;
         vo.setGameCode(game);
         vo.setDatasetVersion(version);
+        vo.setFormat(LolDataMapper.UNIFIED);
         vo.getErrors().addAll(initialErrors);
 
         ImportPreviewVO.FileSummary ps = emptySummary("players.csv");
@@ -638,6 +648,114 @@ public class ImportServiceImpl implements ImportService {
                 && ps.getInvalid() == 0 && ms.getInvalid() == 0 && mps.getInvalid() == 0;
         vo.setValid(valid);
         return v;
+    }
+
+    private boolean isRawLolPackage(String game, PackageData pkg) {
+        PackageFile mf = pkg.files.get("matches");
+        if (mf == null) {
+            return false;
+        }
+        return LolDataMapper.isRawMatchesHeader(readHeader(mf.bytes), game);
+    }
+
+    private List<String> readHeader(byte[] bytes) {
+        List<String> out = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8))) {
+            String line = reader.readLine();
+            if (line == null || line.trim().isEmpty()) {
+                return out;
+            }
+            if (line.startsWith("\uFEFF")) {
+                line = line.substring(1);
+            }
+            for (String h : splitCsvLine(line)) {
+                out.add(h.trim());
+            }
+        } catch (IOException e) {
+            return out;
+        }
+        return out;
+    }
+
+    private Validation validateRawLolPackage(String game, String version, PackageData pkg,
+                                             List<String> initialErrors) {
+        Validation v = new Validation();
+        ImportPreviewVO vo = v.preview;
+        vo.setGameCode(game);
+        vo.setDatasetVersion(version);
+        vo.setFormat(LolDataMapper.RAW_MATCH);
+        vo.getErrors().addAll(initialErrors);
+
+        ImportPreviewVO.FileSummary ps = emptySummary("players.csv");
+        ImportPreviewVO.FileSummary ms = emptySummary("matches.csv");
+        ImportPreviewVO.FileSummary mps = emptySummary("match_players.csv");
+        vo.setPlayers(ps);
+        vo.setMatches(ms);
+        vo.setMatchPlayers(mps);
+
+        if (pkg.files.containsKey("players") || pkg.files.containsKey("matchPlayers")) {
+            vo.getErrors().add("LOL_RAW_MATCH 仅支持 matches.csv 单表导入");
+        }
+        PackageFile mf = pkg.files.get("matches");
+        if (mf == null) {
+            vo.getErrors().add("缺少文件：matches.csv");
+        } else {
+            try {
+                CsvTable table = parseCsv(mf.fileName, mf.bytes);
+                validateRawLolMatches(table, ms, v.matches);
+            } catch (Exception e) {
+                vo.getErrors().add("matches.csv 解析失败：" + e.getMessage());
+            }
+        }
+
+        v.matchesDup = ms.getDuplicate();
+        boolean valid = vo.getErrors().isEmpty()
+                && ms.getMissingColumns().isEmpty()
+                && ms.getInvalid() == 0;
+        vo.setValid(valid);
+        return v;
+    }
+
+    private void validateRawLolMatches(CsvTable table, ImportPreviewVO.FileSummary summary,
+                                       List<GameMatch> out) {
+        List<String> missing = missingColumns(table, "gameid", "queueid", "duration", "creation");
+        if (!missing.isEmpty()) {
+            summary.setMissingColumns(missing);
+            summary.setTotal(table.rows.size());
+            return;
+        }
+        summary.setTotal(table.rows.size());
+        Set<String> uids = new HashSet<>();
+        for (Row row : table.rows) {
+            try {
+                String gameId = required(table, row, "gameid", 40);
+                int queueId = intField(table, row, "queueid");
+                int duration = intField(table, row, "duration");
+                if (duration <= 0) {
+                    throw new IllegalArgumentException("duration 必须大于 0");
+                }
+                long creation = longField(table, row, "creation");
+                if (creation <= 0) {
+                    throw new IllegalArgumentException("creation 必须为正毫秒时间戳");
+                }
+                GameMatch m;
+                try {
+                    m = LolDataMapper.rawMatch(gameId, queueId, duration, creation);
+                } catch (Exception e) {
+                    throw new IllegalArgumentException("creation 不是合法毫秒时间戳");
+                }
+                if (!uids.add(gameId)) {
+                    summary.setDuplicate(summary.getDuplicate() + 1);
+                } else {
+                    summary.setValid(summary.getValid() + 1);
+                    out.add(m);
+                }
+            } catch (Exception e) {
+                summary.setInvalid(summary.getInvalid() + 1);
+                addRowError(summary, row.lineNo, e.getMessage());
+            }
+        }
     }
 
     private void validatePlayers(CsvTable table, ImportPreviewVO.FileSummary summary,
@@ -1029,6 +1147,18 @@ public class ImportServiceImpl implements ImportService {
         }
         try {
             return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(name + " 不是合法整数");
+        }
+    }
+
+    private long longField(CsvTable table, Row row, String name) {
+        String v = tableCol(table, row, name);
+        if (v.isEmpty()) {
+            throw new IllegalArgumentException(name + " 不能为空");
+        }
+        try {
+            return Long.parseLong(v);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(name + " 不是合法整数");
         }
