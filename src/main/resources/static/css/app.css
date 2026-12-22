@@ -2160,8 +2160,15 @@ body {
 .header-title {
     font-size: 19px;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+    text-overflow: clip;
+    padding-right: 4px;
+    flex-shrink: 0;
+}
+
+/* 顶栏已用“分组 + // 分隔”，不再重复标题前的 // */
+.header-title::before {
+    content: none;
 }
 
 .header-user {
@@ -2418,9 +2425,9 @@ body {
     font-size: 11px;
     line-height: 1.5;
     margin-top: 3px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }
 
 .quick-arrow {
