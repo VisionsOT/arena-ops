@@ -1,0 +1,153 @@
+{
+  "source": {
+    "dir": ".runtime\\external-data\\lol",
+    "files": {
+      "matches.csv": 11819261,
+      "participants.csv": 94866236,
+      "stats1.csv": 313137959,
+      "stats2.csv": 261574249,
+      "teamstats.csv": 21598113
+    }
+  },
+  "participants": {
+    "rows": 1834520,
+    "distinct_participants": 1834520,
+    "distinct_matches_with_participants": 184069,
+    "duplicate_match_player_pairs": 0,
+    "players_per_match": {
+      "1": 1,
+      "2": 1,
+      "6": 1538,
+      "9": 1,
+      "10": 182528
+    },
+    "player_slot_counts": {
+      "1": 184069,
+      "2": 184068,
+      "3": 184067,
+      "4": 184067,
+      "5": 184067,
+      "6": 184067,
+      "7": 182529,
+      "8": 182529,
+      "9": 182529,
+      "10": 182528
+    },
+    "position_counts": {
+      "BOT": 725655,
+      "JUNGLE": 373313,
+      "MID": 372595,
+      "TOP": 362957
+    },
+    "role_counts": {
+      "SOLO": 717811,
+      "NONE": 378620,
+      "DUO_SUPPORT": 339072,
+      "DUO_CARRY": 339071,
+      "DUO": 59946
+    },
+    "champion_present_rows": 1834520
+  },
+  "stats": {
+    "rows": 1834517,
+    "participants_with_stats": 1834517,
+    "participants_missing_stats": 3,
+    "missing_stats_ids_sample": [
+      1272013,
+      1272124,
+      1272175
+    ],
+    "field_non_empty_rows": {
+      "win": 1834517,
+      "kills": 1834517,
+      "deaths": 1834517,
+      "assists": 1834517,
+      "totdmgtochamp": 1834517,
+      "goldearned": 1834517
+    }
+  },
+  "matches": {
+    "rows": 184069,
+    "id_min": 10,
+    "id_max": 187588,
+    "participant_matchid_found_in_matches_id": 184069,
+    "participant_matchid_found_in_matches_gameid": 0,
+    "matches_without_participants": 0
+  },
+  "winner_derivation": {
+    "matches_with_10_participants": 182528,
+    "matches_winner_derivable": 182528,
+    "matches_with_conflicting_win_flags": 0,
+    "matches_with_incomplete_participants_or_stats": 1541,
+    "team100_wins_all": 93575,
+    "team200_wins_all": 88953,
+    "team100_win_rate_all": 0.512661,
+    "queue420_matches_derivable": 161075,
+    "queue420_team100_wins": 82895,
+    "queue420_team100_win_rate": 0.514636
+  },
+  "teamstats": {
+    "rows": 368138,
+    "teamid_counts": {
+      "100": 184069,
+      "200": 184069
+    },
+    "matches_with_both_teams": 184069,
+    "has_winner_column": false
+  },
+  "mapping": {
+    "join": "participants.matchid -> matches.id -> matches.gameid -> game_match.match_uid（需要同时上传/保留 matches.csv 的 id 交叉表）",
+    "player": "匿名 participant：无跨局玩家标识，不能填长期 player 表；只能逐局匿名或每次生成一次性玩家",
+    "team": "player 1~5 -> team 1（team100），player 6~10 -> team 2（team200）",
+    "result": "stats.win（1 胜 / 0 负）",
+    "role_name": "participants.position（无 position 时回退 role，NONE 置空）",
+    "hero_id": "participants.championid",
+    "kills/deaths/assists": "stats.kills / stats.deaths / stats.assists",
+    "damage": "stats.totdmgtochamp",
+    "gold": "stats.goldearned"
+  },
+  "samples": [
+    {
+      "participant_id": 9,
+      "kaggle_match_id": 10,
+      "match_uid(gameid)": "3187427022",
+      "queueid": 420,
+      "player_slot": 1,
+      "team": 1,
+      "championid": "19",
+      "role_name(position)": "JUNGLE",
+      "role": "NONE",
+      "kills": "6",
+      "deaths": "10",
+      "assists": "1",
+      "result(win)": "0",
+      "damage(totdmgtochamp)": "9101",
+      "gold(goldearned)": "10497"
+    },
+    {
+      "participant_id": 10,
+      "kaggle_match_id": 10,
+      "match_uid(gameid)": "3187427022",
+      "queueid": 420,
+      "player_slot": 2,
+      "team": 1,
+      "championid": "267",
+      "role_name(position)": "BOT",
+      "role": "DUO_SUPPORT",
+      "kills": "0",
+      "deaths": "2",
+      "assists": "12",
+      "result(win)": "0",
+      "damage(totdmgtochamp)": "8478",
+      "gold(goldearned)": "9496"
+    }
+  ],
+  "limitations": [
+    "participants.player 只是每局 1~10 的位置编号，没有跨局 summoner/account 标识，无法建立长期玩家实体",
+    "participants.matchid 关联的是 Kaggle matches.csv 行 id，不是 gameid（match_uid）；当前 LOL_RAW_MATCH 导入未保留该行 id，匿名映射需同包上传 matches.csv 或持久化 id→gameid 交叉表",
+    "stats1/stats2 按 id 关联 participants；stats 共 1,834,517 行，participants 共 1,834,520 行，存在 3 条缺 stats 的 participant",
+    "teamstats.csv 没有 winner 字段，winner 只能由 stats.win 按 player 1~5 / 6~10 推导；teamstats 其他字段平台无对应列，本期无法映射",
+    "participants.csv（94.9MB）/stats1.csv（313.1MB）/stats2.csv（261.6MB）远超当前管理员上传上限（单文件 20MB），全量映射需要服务端批处理/流式导入，不能走现有 multipart 接口",
+    "如果映射 match_player，需要为每局参与者生成匿名 player 记录或单独存放匿名 participant，会污染长期 player 表；建议只用于统计/演示"
+  ]
+}
