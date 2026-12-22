@@ -1,5 +1,6 @@
 package com.arenaops.service.impl;
 
+import com.arenaops.algo.lol.LolRoleBalancer;
 import com.arenaops.algo.matching.EloModel;
 import com.arenaops.algo.risk.LogisticModel;
 import com.arenaops.algo.risk.RiskFeatures;
@@ -9,10 +10,12 @@ import com.arenaops.algo.matching.GlickoModel;
 import com.arenaops.algo.matching.MatchSimulator;
 import com.arenaops.algo.matching.Matcher;
 import com.arenaops.algo.matching.RandomMatcher;
+import com.arenaops.algo.matching.Rating;
 import com.arenaops.algo.matching.RatingModel;
 import com.arenaops.algo.matching.SimPlayer;
 import com.arenaops.algo.matching.SimulationResult;
 import com.arenaops.algo.matching.TeamDivider;
+import com.arenaops.algo.matching.TeamSplitter;
 import com.arenaops.algo.matching.TrueSkillMatcher;
 import com.arenaops.algo.matching.TrueSkillModel;
 import com.arenaops.common.BusinessException;
@@ -26,6 +29,7 @@ import com.arenaops.entity.Player;
 import com.arenaops.entity.RiskTask;
 import com.arenaops.game.MethodRegistry;
 import com.arenaops.mapper.MatchExperimentMapper;
+import com.arenaops.mapper.MatchPlayerMapper;
 import com.arenaops.mapper.PlayerMapper;
 import com.arenaops.mapper.RiskTaskMapper;
 import com.arenaops.service.ExperimentService;
@@ -67,6 +71,7 @@ public class ExperimentServiceImpl implements ExperimentService {
     private final RiskFeatureLoader riskFeatureLoader;
     private final RiskModelSupport riskModelSupport;
     private final RiskTaskMapper riskTaskMapper;
+    private final MatchPlayerMapper matchPlayerMapper;
     private final MethodRegistry methodRegistry;
     private final ObjectMapper objectMapper;
 
@@ -92,8 +97,13 @@ public class ExperimentServiceImpl implements ExperimentService {
         if (!ALGOS.contains(algorithm)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的算法：" + algorithm);
         }
-        if (!List.of("SNAKE", "ENUM_OPT").contains(teamSplit)) {
+        if (!List.of("SNAKE", "ENUM_OPT", "LOL_ROLE_BALANCE").contains(teamSplit)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "不支持的分队策略：" + teamSplit);
+        }
+        // 显式传 datasetVersion 时先做跨游戏校验（专属方法只允许对应游戏数据集）
+        if (dto.getDatasetVersion() != null && !dto.getDatasetVersion().trim().isEmpty()) {
+            methodRegistry.assertMethodAllowed(algorithm, dto.getDatasetVersion().trim());
+            methodRegistry.assertMethodAllowed(teamSplit, dto.getDatasetVersion().trim());
         }
 
         // 1) 数据集与玩家
@@ -201,10 +211,27 @@ public class ExperimentServiceImpl implements ExperimentService {
                     matcher = new TrueSkillMatcher(dto.getSeed());
                     break;
             }
-            TeamDivider.Mode mode = "SNAKE".equals(teamSplit)
-                    ? TeamDivider.Mode.SNAKE : TeamDivider.Mode.ENUM_OPT;
+            TeamSplitter splitter;
+            if ("LOL_ROLE_BALANCE".equals(teamSplit)) {
+                final Map<Long, String> roles = loadPlayerRoles(datasetVersion);
+                splitter = new TeamSplitter() {
+                    @Override
+                    public String name() {
+                        return "LOL_ROLE_BALANCE";
+                    }
 
-            SimulationResult result = MatchSimulator.run(sims, model, matcher, mode,
+                    @Override
+                    public List<List<Rating>> split(List<Rating> players) {
+                        return LolRoleBalancer.split(players, roles);
+                    }
+                };
+            } else {
+                TeamDivider.Mode mode = "SNAKE".equals(teamSplit)
+                        ? TeamDivider.Mode.SNAKE : TeamDivider.Mode.ENUM_OPT;
+                splitter = TeamSplitter.of(mode);
+            }
+
+            SimulationResult result = MatchSimulator.run(sims, model, matcher, splitter,
                     dto.getMatches(), dto.getSeed());
 
             // 5) 落库
@@ -237,6 +264,23 @@ public class ExperimentServiceImpl implements ExperimentService {
             experimentMapper.updateResult(exp.getId(), "FAILED", e.getMessage(), 0, LocalDateTime.now());
             throw new BusinessException(ErrorCode.INTERNAL, "实验执行失败：" + e.getMessage());
         }
+    }
+
+    private Map<Long, String> loadPlayerRoles(String datasetVersion) {
+        Map<Long, String> roles = new HashMap<>();
+        List<Map<String, Object>> rows = matchPlayerMapper.findRoleCounts(datasetVersion);
+        if (rows == null) {
+            return roles;
+        }
+        for (Map<String, Object> row : rows) {
+            Object pid = row.get("playerId");
+            Object role = row.get("roleName");
+            if (pid instanceof Number && role != null) {
+                // SQL 已按出场次数降序：每个玩家取第一次出现的（主位置）
+                roles.putIfAbsent(((Number) pid).longValue(), role.toString().trim().toUpperCase());
+            }
+        }
+        return roles;
     }
 
     @Override

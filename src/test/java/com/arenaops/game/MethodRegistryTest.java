@@ -89,6 +89,20 @@ class MethodRegistryTest {
         assertThrows(BusinessException.class, () -> registry.assertMethodAllowed("LOL_TEST", "missing"));
     }
 
+    @Test
+    void lolRoleBalanceRequiresLolDataset() {
+        DatasetMapper mapper = mock(DatasetMapper.class);
+        when(mapper.findByVersion("lol-02")).thenReturn(dataset("lol-02", "LOL"));
+        when(mapper.findByVersion("gen-02")).thenReturn(dataset("gen-02", "GENERIC"));
+        MethodRegistry registry = new MethodRegistry(Collections.singletonList(new LolGameAdapter()), mapper);
+
+        assertDoesNotThrow(() -> registry.assertMethodAllowed("LOL_ROLE_BALANCE", "lol-02"));
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> registry.assertMethodAllowed("LOL_ROLE_BALANCE", "gen-02"));
+        assertEquals(ErrorCode.BAD_REQUEST, e.getErrorCode());
+        assertTrue(e.getMessage().contains("仅适用于 LOL"));
+    }
+
     private Dataset dataset(String version, String gameCode) {
         Dataset ds = new Dataset();
         ds.setDatasetVersion(version);

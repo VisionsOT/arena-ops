@@ -30,6 +30,16 @@ public final class MatchSimulator {
                                        TeamDivider.Mode splitMode,
                                        int matchCount,
                                        long seed) {
+        return run(players, model, matcher, TeamSplitter.of(splitMode), matchCount, seed);
+    }
+
+    /** 允许注入自定义分队策略（游戏专属方法用法）；通用 SNAKE/ENUM_OPT 行为不变 */
+    public static SimulationResult run(List<SimPlayer> players,
+                                       RatingModel model,
+                                       Matcher matcher,
+                                       TeamSplitter splitter,
+                                       int matchCount,
+                                       long seed) {
         long start = System.currentTimeMillis();
         Random rng = new Random(seed);
 
@@ -64,7 +74,7 @@ public final class MatchSimulator {
                 }
             }
             List<Rating> chosen = matcher.select(new ArrayList<>(pool), PER_MATCH);
-            List<List<Rating>> teams = TeamDivider.split(chosen, splitMode);
+            List<List<Rating>> teams = splitter.split(chosen);
             List<Rating> teamA = teams.get(0);
             List<Rating> teamB = teams.get(1);
 
@@ -123,7 +133,7 @@ public final class MatchSimulator {
         SimulationResult res = new SimulationResult();
         res.setAlgorithm(model.name());
         res.setMatcher(matcher.name());
-        res.setTeamSplit(splitMode.name());
+        res.setTeamSplit(splitter.name());
         res.setMatches(done);
         res.setQualityMean(sumQuality / Math.max(done, 1));
         res.setBalancedPct(100.0 * balanced / Math.max(done, 1));

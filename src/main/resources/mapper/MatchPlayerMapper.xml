@@ -15,4 +15,15 @@
         </foreach>
     </insert>
 
+    <select id="findRoleCounts" resultType="map">
+        SELECT mp.player_id AS playerId, mp.role_name AS roleName, COUNT(*) AS cnt
+        FROM match_player mp
+        JOIN game_match gm ON gm.id = mp.match_id
+        WHERE gm.dataset_version = #{datasetVersion}
+          AND mp.role_name IS NOT NULL
+          AND mp.role_name != ''
+        GROUP BY mp.player_id, mp.role_name
+        ORDER BY mp.player_id ASC, cnt DESC, mp.role_name ASC
+    </select>
+
 </mapper>

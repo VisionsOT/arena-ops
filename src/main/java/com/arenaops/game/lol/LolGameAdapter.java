@@ -9,7 +9,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * LoL 游戏适配：注册 LoL 专属方法描述（当前均为计划中，LOL_ROLE_BALANCE 将在 A5 启用）。
+ * LoL 游戏适配：注册 LoL 专属方法描述。
+ * LOL_ROLE_BALANCE 已启用；其余 LoL 方法当前为计划中。
  */
 @Component
 public class LolGameAdapter implements GameAdapter {
@@ -39,7 +40,7 @@ public class LolGameAdapter implements GameAdapter {
                         .gameCode(CODE)
                         .category("TEAM_SPLIT")
                         .version("1.0")
-                        .status(STATUS_PLANNED)
+                        .status(STATUS_ACTIVE)
                         .description("在通用分队基础上增加 TOP/JUNGLE/MID/ADC/SUPPORT 位置平衡，仅 LoL 数据集可用")
                         .params(Arrays.asList("role_name", "mmr"))
                         .build(),

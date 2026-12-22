@@ -7,6 +7,7 @@ window.ExperimentsPage = {
                         <div class="page-title">匹配实验台（E1）</div>
                         <div class="page-sub">
                             同一批数据、同一 seed 下对照 RANDOM / ELO / TRUESKILL / HYBRID；
+                            分队可选通用 ENUM_OPT / SNAKE 或 LoL 专属 LOL_ROLE_BALANCE（位置平衡）；
                             必须同时看 quality、pool_gap、true_gap、stomp_pct、mae —— 只报 quality 会得出错误结论
                         </div>
                     </div>
@@ -184,7 +185,7 @@ window.ExperimentsPage = {
                 {code: 'ENUM_OPT', name: '枚举最优分队', scope: 'GENERAL', status: 'ACTIVE'},
                 {code: 'SNAKE', name: '蛇形分队', scope: 'GENERAL', status: 'ACTIVE'},
                 {code: 'LOL_ROLE_BALANCE', name: '位置平衡分队', scope: 'GAME_SPECIFIC',
-                    gameCode: 'LOL', status: 'PLANNED'}
+                    gameCode: 'LOL', status: 'ACTIVE'}
             ],
             running: false, runRows: [],
             history: [], historyTotal: 0, page: 1, loadingHistory: false,
