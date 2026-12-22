@@ -35,6 +35,9 @@
                             <div class="header-title">{{ $route.meta.title || 'ArenaOps' }}</div>
                         </div>
                         <div class="header-user">
+                            <el-button link type="primary" class="theme-toggle" @click="toggleTheme">
+                                {{ theme === 'light' ? '☾ 夜间模式' : '☀ 白天模式' }}
+                            </el-button>
                             <el-button link type="primary" class="header-notice" @click="$router.push('/notifications')">
                                 <el-badge :value="unread" :hidden="unread === 0" :max="99">通知</el-badge>
                             </el-button>
@@ -129,6 +132,7 @@
                         ]
                     }
                 ],
+                theme: window.getTheme(),
                 pwVisible: false,
                 pwForm: {oldPassword: '', newPassword: '', confirm: ''},
                 submittingPw: false
@@ -179,6 +183,9 @@
         methods: {
             roleLabel: window.roleLabel,
             roleTagType: window.roleTagType,
+            toggleTheme() {
+                window.toggleTheme();
+            },
             onUserCommand(cmd) {
                 if (cmd === 'password') {
                     this.openPassword();

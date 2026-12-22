@@ -1,6 +1,11 @@
 window.LoginPage = {
     template: `
         <div class="login-page">
+            <div class="login-theme-toggle">
+                <el-button link type="primary" @click="toggleTheme">
+                    {{ theme === 'light' ? '☾ 夜间模式' : '☀ 白天模式' }}
+                </el-button>
+            </div>
             <div class="login-card">
                 <div class="login-brand">
                     <div class="brand-mark">A</div>
@@ -44,6 +49,7 @@ window.LoginPage = {
     data() {
         return {
             loading: false,
+            theme: window.getTheme(),
             form: {username: 'admin', password: 'Admin@123'},
             accounts: [
                 {label: '管理员', u: 'admin', p: 'Admin@123'},
@@ -54,6 +60,9 @@ window.LoginPage = {
         };
     },
     methods: {
+        toggleTheme() {
+            window.toggleTheme();
+        },
         fill(a) {
             this.form.username = a.u;
             this.form.password = a.p;

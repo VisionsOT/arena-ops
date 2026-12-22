@@ -73,7 +73,46 @@
         return !!(window.store.user && roles.indexOf(window.store.user.role) >= 0);
     };
 
-    window.ArenaPalette = {
+    // ---------- 主题：默认夜间，可选白天；保存在 localStorage ----------
+    window.THEME_KEY = 'arenaops-theme';
+
+    window.getTheme = function () {
+        try {
+            return localStorage.getItem(window.THEME_KEY) === 'light' ? 'light' : 'dark';
+        } catch (e) {
+            return 'dark';
+        }
+    };
+
+    window.applyTheme = function (theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try {
+            localStorage.setItem(window.THEME_KEY, t);
+        } catch (e) {
+            // 隐私模式下可能不可写，忽略
+        }
+        return t;
+    };
+
+    window.toggleTheme = function () {
+        window.applyTheme(window.getTheme() === 'light' ? 'dark' : 'light');
+        // 图表是 canvas 绘制，重载后用对应主题重新渲染
+        window.location.reload();
+    };
+
+    window.applyTheme(window.getTheme());
+
+    const light = window.getTheme() === 'light';
+    window.ArenaPalette = light ? {
+        primary: '#2f8b4c',
+        accent: '#c96a12',
+        blue: '#1b8794',
+        danger: '#c84545',
+        success: '#2f8b4c',
+        gold: '#b57a12',
+        muted: '#718477'
+    } : {
         primary: '#c7ff3f',
         accent: '#ff8a1f',
         blue: '#5de8ff',
@@ -111,13 +150,40 @@
                 splitLine: {lineStyle: {color: '#1e2b23'}}
             }
         });
+        window.echarts.registerTheme('arena-light', {
+            color: ['#2f8b4c', '#c96a12', '#1b8794', '#c84570', '#b57a12', '#3e9b68'],
+            backgroundColor: 'transparent',
+            textStyle: {
+                fontFamily: '"Bahnschrift", "Microsoft YaHei", "PingFang SC", sans-serif',
+                color: '#405548'
+            },
+            legend: {textStyle: {color: '#405548', fontSize: 12}},
+            tooltip: {
+                backgroundColor: '#ffffff',
+                borderColor: '#2f8b4c',
+                borderWidth: 1,
+                textStyle: {color: '#17251d', fontSize: 12}
+            },
+            categoryAxis: {
+                axisLine: {lineStyle: {color: '#b9cbbd'}},
+                axisTick: {lineStyle: {color: '#b9cbbd'}},
+                axisLabel: {color: '#506356', fontSize: 11},
+                splitLine: {show: false}
+            },
+            valueAxis: {
+                axisLine: {show: false},
+                axisTick: {show: false},
+                axisLabel: {color: '#506356', fontSize: 11},
+                splitLine: {lineStyle: {color: '#e2ebe3'}}
+            }
+        });
     }
 
     window.makeChart = function (el, option) {
         if (!el || !window.echarts) {
             return null;
         }
-        const chart = window.echarts.init(el, 'arena');
+        const chart = window.echarts.init(el, window.getTheme() === 'light' ? 'arena-light' : 'arena');
         chart.setOption(option);
         const onResize = function () {
             chart.resize();
