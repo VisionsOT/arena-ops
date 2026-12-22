@@ -72,3 +72,18 @@ INSERT INTO `item` (`name`, `type`, `base_price`, `drop_rate`, `rarity`, `status
 -- ---------------------------------------------------------------------
 INSERT INTO `season` (`name`, `start_date`, `end_date`, `status`)
 VALUES ('S1 启航赛季', '2026-01-01', '2026-03-31', 'ONGOING');
+
+-- ---------------------------------------------------------------------
+-- 数据集登记：当前默认生成器数据集（game_code=LOL）
+-- 说明：dataset_version 由 tools/gen_dataset.py 按固定 seed 计算；
+--       若更换生成参数，需同步更新这里或由导入/初始化流程登记。
+-- ---------------------------------------------------------------------
+INSERT INTO `dataset` (`dataset_version`, `game_code`, `name`, `source_type`, `source_uri`, `status`)
+VALUES ('ced58c71', 'LOL', 'ArenaOps 合成基线数据集（500 玩家 / 5000 对局）',
+        'GENERATED', 'tools/gen_dataset.py', 'ACTIVE')
+ON DUPLICATE KEY UPDATE
+  `game_code` = VALUES(`game_code`),
+  `name` = VALUES(`name`),
+  `source_type` = VALUES(`source_type`),
+  `source_uri` = VALUES(`source_uri`),
+  `status` = VALUES(`status`);
