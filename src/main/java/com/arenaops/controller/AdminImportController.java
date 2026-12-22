@@ -2,7 +2,9 @@ package com.arenaops.controller;
 
 import com.arenaops.annotation.OpLog;
 import com.arenaops.annotation.RequireRole;
+import com.arenaops.common.PageResult;
 import com.arenaops.common.Result;
+import com.arenaops.entity.ImportJob;
 import com.arenaops.service.ImportService;
 import com.arenaops.vo.ImportPreviewVO;
 import com.arenaops.vo.ImportResultVO;
@@ -73,5 +75,15 @@ public class AdminImportController {
             all.add(file);
         }
         return Result.ok(importService.importPackage(gameCode, datasetVersion, jobId, all));
+    }
+
+    @GetMapping("/imports")
+    @RequireRole({"ADMIN"})
+    public Result<PageResult<ImportJob>> jobs(
+            @RequestParam(value = "gameCode", required = false) String gameCode,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        return Result.ok(importService.jobs(gameCode, status, page, size));
     }
 }

@@ -93,6 +93,7 @@
                     {
                         title: '系统',
                         items: [
+                            {path: '/data-center', label: '数据中心', roles: ['ADMIN']},
                             {path: '/logs', label: '操作日志', roles: ['ADMIN']}
                         ]
                     }
@@ -205,6 +206,8 @@
                     meta: {title: '经济模拟', roles: ['ADMIN', 'ANALYST']}},
                 {path: 'tournaments', component: window.TournamentPage,
                     meta: {title: '瑞士轮赛制', roles: ['ADMIN', 'ANALYST', 'OPERATOR']}},
+                {path: 'data-center', component: window.DataCenterPage,
+                    meta: {title: '数据中心', roles: ['ADMIN']}},
                 {path: 'logs', component: window.LogsPage,
                     meta: {title: '操作日志', roles: ['ADMIN']}},
                 {path: 'notifications', component: window.NotificationsPage,

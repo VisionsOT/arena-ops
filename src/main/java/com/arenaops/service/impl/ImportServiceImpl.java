@@ -2,6 +2,7 @@ package com.arenaops.service.impl;
 
 import com.arenaops.common.BusinessException;
 import com.arenaops.common.ErrorCode;
+import com.arenaops.common.PageResult;
 import com.arenaops.common.UserContext;
 import com.arenaops.entity.Dataset;
 import com.arenaops.entity.GameMatch;
@@ -19,6 +20,8 @@ import com.arenaops.vo.ImportPreviewVO;
 import com.arenaops.vo.ImportResultVO;
 import com.arenaops.vo.ImportTemplateVO;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -170,6 +173,20 @@ public class ImportServiceImpl implements ImportService {
                 vo.getMatches().getValid(), vo.getMatches().getTotal(),
                 vo.getMatchPlayers().getValid(), vo.getMatchPlayers().getTotal());
         return vo;
+    }
+
+    @Override
+    public PageResult<ImportJob> jobs(String gameCode, String status, int page, int size) {
+        int p = Math.max(page, 1);
+        int s = Math.max(1, Math.min(size, 100));
+        String g = trim(gameCode);
+        String st = trim(status);
+        PageHelper.startPage(p, s);
+        List<ImportJob> list = importJobMapper.page(
+                g == null ? null : g.toUpperCase(Locale.ROOT),
+                st == null ? null : st.toUpperCase(Locale.ROOT));
+        PageInfo<ImportJob> info = new PageInfo<>(list);
+        return PageResult.of(info.getList(), info.getTotal(), p, s);
     }
 
     @Override
