@@ -2,32 +2,58 @@
     const Layout = {
         template: `
             <el-container class="layout">
-                <el-aside width="220px" class="sidebar">
+                <el-aside width="236px" class="sidebar">
                     <div class="logo">
                         <span class="logo-mark">A</span>
-                        <span class="logo-text">ARENA<em>/OPS</em><small>CONTROL DECK // 07</small></span>
+                        <span class="logo-text">ARENA<em>/OPS</em><small>GENERAL CORE // LOL ADAPTER</small></span>
+                    </div>
+                    <div class="side-plate">
+                        <span class="side-plate-dot"></span>
+                        <span>LOCAL CONSOLE</span>
+                        <span class="side-plate-ver">v1.0</span>
                     </div>
                     <el-menu :default-active="activePath" router>
                         <template v-for="g in menus" :key="g.title">
                             <el-menu-item-group :title="g.title">
                                 <el-menu-item v-for="m in g.items" :key="m.path" :index="m.path">
-                                    {{ m.label }}
+                                    <span class="menu-code">{{ m.code }}</span>
+                                    <span class="menu-label">{{ m.label }}</span>
                                 </el-menu-item>
                             </el-menu-item-group>
                         </template>
                     </el-menu>
+                    <div class="sidebar-foot">
+                        <div class="foot-row"><span class="foot-dot"></span><span>MySQL 8 · 127.0.0.1:3306</span></div>
+                        <div class="foot-row foot-muted">单 jar 部署 · 25 张表 · 无外网 CDN</div>
+                    </div>
                 </el-aside>
-                <el-container>
+                <el-container class="shell-main">
                     <el-header class="header">
-                        <div class="header-title">{{ $route.meta.title || 'ArenaOps' }}</div>
+                        <div class="header-left">
+                            <span class="header-kicker">{{ currentGroup }}</span>
+                            <span class="header-slash">//</span>
+                            <div class="header-title">{{ $route.meta.title || 'ArenaOps' }}</div>
+                        </div>
                         <div class="header-user">
-                            <el-badge :value="unread" :hidden="unread === 0" :max="99">
-                                <el-button link type="primary" @click="$router.push('/notifications')">通知</el-button>
-                            </el-badge>
-                            <span>{{ user.nickname }}</span>
-                            <el-tag size="small" :type="roleTagType(user.role)">{{ roleLabel(user.role) }}</el-tag>
-                            <el-button link type="primary" @click="openPassword">修改密码</el-button>
-                            <el-button link type="primary" @click="logout">退出登录</el-button>
+                            <el-button link type="primary" class="header-notice" @click="$router.push('/notifications')">
+                                <el-badge :value="unread" :hidden="unread === 0" :max="99">通知</el-badge>
+                            </el-button>
+                            <el-dropdown trigger="click" @command="onUserCommand">
+                                <span class="user-chip">
+                                    <span class="user-avatar">{{ avatarText }}</span>
+                                    <span class="user-meta">
+                                        <b>{{ user.nickname || user.username }}</b>
+                                        <small>{{ roleLabel(user.role) }}</small>
+                                    </span>
+                                    <span class="user-caret">▾</span>
+                                </span>
+                                <template #dropdown>
+                                    <el-dropdown-menu>
+                                        <el-dropdown-item command="password" divided>修改密码</el-dropdown-item>
+                                        <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+                                    </el-dropdown-menu>
+                                </template>
+                            </el-dropdown>
                         </div>
                     </el-header>
                     <el-main class="main">
@@ -61,40 +87,45 @@
                     {
                         title: '总览',
                         items: [
-                            {path: '/dashboard', label: '仪表盘', roles: ['ADMIN', 'ANALYST', 'OPERATOR', 'PLAYER']}
+                            {path: '/dashboard', code: 'OV', label: '仪表盘', roles: ['ADMIN', 'ANALYST', 'OPERATOR', 'PLAYER']}
                         ]
                     },
                     {
-                        title: '运营',
+                        title: '数据资产',
                         items: [
-                            {path: '/players', label: '玩家管理', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
-                            {path: '/matches', label: '对局数据', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
-                            {path: '/risk', label: '风控任务', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
-                            {path: '/punishments', label: '处罚记录', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
-                            {path: '/tickets', label: '工单中心', roles: ['ADMIN', 'OPERATOR']}
+                            {path: '/data-center', code: 'DC', label: '数据中心', roles: ['ADMIN']},
+                            {path: '/players', code: 'PL', label: '玩家管理', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
+                            {path: '/matches', code: 'MT', label: '对局数据', roles: ['ADMIN', 'ANALYST', 'OPERATOR']}
                         ]
                     },
                     {
-                        title: '分析',
+                        title: '运营治理',
                         items: [
-                            {path: '/experiments', label: '匹配实验台', roles: ['ADMIN', 'ANALYST']},
-                            {path: '/risk-stats', label: '风控评测', roles: ['ADMIN', 'ANALYST']},
-                            {path: '/economy', label: '经济模拟', roles: ['ADMIN', 'ANALYST']},
-                            {path: '/tournaments', label: '瑞士轮赛制', roles: ['ADMIN', 'ANALYST', 'OPERATOR']}
+                            {path: '/risk', code: 'RK', label: '风控任务', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
+                            {path: '/punishments', code: 'PN', label: '处罚记录', roles: ['ADMIN', 'ANALYST', 'OPERATOR']},
+                            {path: '/tickets', code: 'TK', label: '工单中心', roles: ['ADMIN', 'OPERATOR']}
+                        ]
+                    },
+                    {
+                        title: '分析实验',
+                        items: [
+                            {path: '/experiments', code: 'EX', label: '匹配实验台', roles: ['ADMIN', 'ANALYST']},
+                            {path: '/risk-stats', code: 'RS', label: '风控评测', roles: ['ADMIN', 'ANALYST']},
+                            {path: '/economy', code: 'EC', label: '经济模拟', roles: ['ADMIN', 'ANALYST']},
+                            {path: '/tournaments', code: 'SW', label: '瑞士轮赛制', roles: ['ADMIN', 'ANALYST', 'OPERATOR']}
                         ]
                     },
                     {
                         title: '我的',
                         items: [
-                            {path: '/my', label: '我的空间', roles: ['PLAYER']},
-                            {path: '/notifications', label: '通知中心', roles: ['ADMIN', 'ANALYST', 'OPERATOR', 'PLAYER']}
+                            {path: '/my', code: 'MY', label: '我的空间', roles: ['PLAYER']},
+                            {path: '/notifications', code: 'NT', label: '通知中心', roles: ['ADMIN', 'ANALYST', 'OPERATOR', 'PLAYER']}
                         ]
                     },
                     {
                         title: '系统',
                         items: [
-                            {path: '/data-center', label: '数据中心', roles: ['ADMIN']},
-                            {path: '/logs', label: '操作日志', roles: ['ADMIN']}
+                            {path: '/logs', code: 'LG', label: '操作日志', roles: ['ADMIN']}
                         ]
                     }
                 ],
@@ -112,6 +143,21 @@
             },
             activePath() {
                 return this.$route.meta.active || this.$route.path;
+            },
+            avatarText() {
+                const name = this.user.nickname || this.user.username || 'A';
+                return String(name).trim().charAt(0).toUpperCase();
+            },
+            currentGroup() {
+                const active = this.activePath;
+                for (const g of this.menus) {
+                    for (const m of g.items) {
+                        if (m.path === active) {
+                            return g.title;
+                        }
+                    }
+                }
+                return this.$route.meta.title || 'ARENA OPS';
             },
             menus() {
                 const role = this.user.role;
@@ -133,6 +179,13 @@
         methods: {
             roleLabel: window.roleLabel,
             roleTagType: window.roleTagType,
+            onUserCommand(cmd) {
+                if (cmd === 'password') {
+                    this.openPassword();
+                } else if (cmd === 'logout') {
+                    this.logout();
+                }
+            },
             openPassword() {
                 this.pwForm = {oldPassword: '', newPassword: '', confirm: ''};
                 this.pwVisible = true;

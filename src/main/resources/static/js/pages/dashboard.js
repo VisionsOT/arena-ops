@@ -1,25 +1,56 @@
 window.DashboardPage = {
     template: `
         <div>
-            <div class="page-card welcome-card">
-                <div>
+            <div class="page-card welcome-card dash-hero">
+                <div class="dash-hero-main">
+                    <div class="dash-eyebrow">// ARENA OPS · {{ roleLabel(user.role) }} · 本地工作台</div>
                     <div class="welcome-title">你好，{{ user.nickname }}（{{ roleLabel(user.role) }}）</div>
                     <div class="welcome-sub" v-if="isPlayer">
                         这里可以查看你的对局战绩、处罚记录与站内通知；有异议可到「我的空间」提交申诉。
                     </div>
                     <div class="welcome-sub" v-else>
-                        匹配实验、风控闭环、经济模拟与瑞士轮赛制 —— 四个内核的数据都在这一个后台里。
+                        通用运营底座（玩家 / 对局 / 风控 / 处罚 / 工单 / 经济 / 赛制）+ 管理员数据导入 +
+                        LoL 适配层（原始 matches / 方法目录 / LOL_ROLE_BALANCE）。
+                    </div>
+                    <div class="dash-chips">
+                        <span class="dash-chip">GENERAL 12</span>
+                        <span class="dash-chip">LOL 专属 3</span>
+                        <span class="dash-chip">数据集导入</span>
+                        <span class="dash-chip">MySQL 8 · 单 jar</span>
                     </div>
                 </div>
-                <el-button v-if="isPlayer" type="primary" @click="$router.push('/my')">进入我的空间</el-button>
-                <el-button v-else type="primary" @click="$router.push('/experiments')">去看看实验台</el-button>
+                <div class="dash-hero-actions">
+                    <el-button v-if="isPlayer" type="primary" @click="$router.push('/my')">进入我的空间</el-button>
+                    <template v-else>
+                        <el-button v-if="canAdmin" type="primary" @click="$router.push('/data-center')">数据导入</el-button>
+                        <el-button v-if="canAnalyst" @click="$router.push('/experiments')">匹配实验台</el-button>
+                        <el-button v-if="canOps" @click="$router.push('/risk')">风控任务</el-button>
+                    </template>
+                </div>
             </div>
 
-            <div class="stat-grid">
+            <div class="stat-grid" :class="{'stat-grid-player': isPlayer}">
                 <div class="stat-card" v-for="c in cardList" :key="c.label">
                     <div class="stat-label">{{ c.label }}</div>
                     <div class="stat-value">{{ c.value }}</div>
                     <div class="stat-hint">{{ c.hint }}</div>
+                </div>
+            </div>
+
+            <div class="page-card dash-quick-card">
+                <div class="dash-section-head">
+                    <div class="page-title">功能入口</div>
+                    <div class="page-sub">按当前角色展示可用的常用模块</div>
+                </div>
+                <div class="quick-grid">
+                    <div class="quick-item" v-for="q in quickLinks" :key="q.path" @click="$router.push(q.path)">
+                        <div class="quick-code">{{ q.code }}</div>
+                        <div class="quick-body">
+                            <div class="quick-title">{{ q.title }}<span class="quick-tag">{{ q.tag }}</span></div>
+                            <div class="quick-desc">{{ q.desc }}</div>
+                        </div>
+                        <div class="quick-arrow">→</div>
+                    </div>
                 </div>
             </div>
 
@@ -144,6 +175,46 @@ window.DashboardPage = {
         },
         isPlayer() {
             return this.role === 'PLAYER';
+        },
+        canAdmin() {
+            return this.role === 'ADMIN';
+        },
+        canAnalyst() {
+            return this.role === 'ADMIN' || this.role === 'ANALYST';
+        },
+        canOps() {
+            return this.role === 'ADMIN' || this.role === 'ANALYST' || this.role === 'OPERATOR';
+        },
+        quickLinks() {
+            const all = [
+                {path: '/data-center', roles: ['ADMIN'], code: 'DC', tag: '数据',
+                    title: '数据中心', desc: '导入统一 CSV / LoL 原始数据，查看数据集与导入历史'},
+                {path: '/experiments', roles: ['ADMIN', 'ANALYST'], code: 'EX', tag: '分析',
+                    title: '匹配实验台', desc: 'E1 四指标对照、方法目录与 LOL_ROLE_BALANCE'},
+                {path: '/risk', roles: ['ADMIN', 'ANALYST', 'OPERATOR'], code: 'RK', tag: '治理',
+                    title: '风控任务', desc: '批量扫描、人工复核、处罚与申诉闭环'},
+                {path: '/economy', roles: ['ADMIN', 'ANALYST'], code: 'EC', tag: '分析',
+                    title: '经济模拟', desc: '蒙特卡洛、分位带、Gini 与通胀预警'},
+                {path: '/tournaments', roles: ['ADMIN', 'ANALYST', 'OPERATOR'], code: 'SW', tag: '赛制',
+                    title: '瑞士轮赛制', desc: '瑞士轮配对、轮空、积分榜与破同分'},
+                {path: '/risk-stats', roles: ['ADMIN', 'ANALYST'], code: 'RS', tag: '分析',
+                    title: '风控评测', desc: '规则 / 加权 / 逻辑回归模型评测与阈值校准'},
+                {path: '/tickets', roles: ['ADMIN', 'OPERATOR'], code: 'TK', tag: '治理',
+                    title: '工单中心', desc: '举报 / 申诉工单处理与二次复核'},
+                {path: '/players', roles: ['ADMIN', 'ANALYST', 'OPERATOR'], code: 'PL', tag: '数据',
+                    title: '玩家管理', desc: '玩家列表、MMR、封禁与解封、对局与处罚'},
+                {path: '/matches', roles: ['ADMIN', 'ANALYST', 'OPERATOR'], code: 'MT', tag: '数据',
+                    title: '对局数据', desc: '对局查询、参赛者明细、异常对局与 CSV 导入'},
+                {path: '/punishments', roles: ['ADMIN', 'ANALYST', 'OPERATOR'], code: 'PN', tag: '治理',
+                    title: '处罚记录', desc: '处罚列表、撤销与执行情况'},
+                {path: '/logs', roles: ['ADMIN'], code: 'LG', tag: '系统',
+                    title: '操作日志', desc: '审计流水与 CSV 导出'},
+                {path: '/my', roles: ['PLAYER'], code: 'MY', tag: '个人',
+                    title: '我的空间', desc: '我的档案、对局、处罚与申诉'},
+                {path: '/notifications', roles: ['ADMIN', 'ANALYST', 'OPERATOR', 'PLAYER'], code: 'NT', tag: '个人',
+                    title: '通知中心', desc: '站内通知与未读消息'}
+            ];
+            return all.filter(x => x.roles.indexOf(this.role) >= 0).slice(0, 8);
         },
         cardList() {
             const c = this.summary.cards || {};
