@@ -20,6 +20,7 @@ import com.arenaops.entity.Player;
 import com.arenaops.entity.Punishment;
 import com.arenaops.entity.RiskRule;
 import com.arenaops.entity.RiskTask;
+import com.arenaops.game.MethodRegistry;
 import com.arenaops.mapper.GameMatchMapper;
 import com.arenaops.mapper.PlayerMapper;
 import com.arenaops.mapper.RiskRuleMapper;
@@ -66,6 +67,7 @@ public class RiskServiceImpl implements RiskService {
     private final PlayerMapper playerMapper;
     private final GameMatchMapper gameMatchMapper;
     private final PunishmentService punishmentService;
+    private final MethodRegistry methodRegistry;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -77,6 +79,8 @@ public class RiskServiceImpl implements RiskService {
                 ? dto.getThreshold().doubleValue()
                 : modelSupport.threshold(model);
         RiskDataset dataset = featureLoader.load(datasetVersion);
+        // 通用风控方法不限数据集；未来 GAME_SPECIFIC 风控方法按 dataset 的 gameCode 校验
+        methodRegistry.assertMethodAllowed(model, dataset.getDatasetVersion());
         List<ScoreRule> rules = modelSupport.scoreRules();
         LogisticModel logistic = RiskModelSupport.MODEL_LOGISTIC.equals(model)
                 ? modelSupport.logisticModel() : null;

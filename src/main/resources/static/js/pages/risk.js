@@ -10,10 +10,10 @@ window.RiskPage = {
                         </div>
                     </div>
                     <div class="page-head-right" v-if="canScan">
-                        <el-select v-model="scan.model" style="width: 150px">
-                            <el-option label="加权模型 WEIGHTED" value="WEIGHTED"/>
-                            <el-option label="逻辑回归 LOGISTIC" value="LOGISTIC"/>
-                            <el-option label="规则基线 RULE" value="RULE"/>
+                        <el-select v-model="scan.model" style="width: 250px">
+                            <el-option v-for="m in riskMethods" :key="m.code"
+                                       :label="methodLabel(m) + ' / ' + m.code" :value="m.code"
+                                       :disabled="methodDisabled(m)"/>
                         </el-select>
                         <el-input v-model="scan.datasetVersion" placeholder="数据集版本（可空）" clearable
                                   style="width: 160px"/>
@@ -187,6 +187,13 @@ window.RiskPage = {
             rows: [], total: 0,
             query: {status: 'PENDING', model: '', minScore: null, playerId: null, page: 1, size: 10},
             scan: {model: 'WEIGHTED', datasetVersion: '', threshold: null},
+            riskMethods: [
+                {code: 'RULE', name: '规则基线', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'WEIGHTED', name: '加权模型', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'LOGISTIC', name: '逻辑回归模型', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'LOL_RISK_FEATURES', name: 'LoL 风控特征包', scope: 'GAME_SPECIFIC',
+                    gameCode: 'LOL', status: 'PLANNED'}
+            ],
             drawer: false, detail: null,
             confirmVisible: false, confirmTarget: null,
             confirmForm: {type: 'BAN', days: 7, reason: ''},
@@ -219,9 +226,15 @@ window.RiskPage = {
     },
     mounted() {
         this.load();
+        this.loadMethods();
     },
     methods: {
         jsonPretty: window.jsonPretty,
+        methodLabel: window.methodLabel,
+        methodDisabled: window.methodDisabled,
+        async loadMethods() {
+            this.riskMethods = await window.loadGameMethods('LOL', 'RISK', this.riskMethods);
+        },
         statusType(s) {
             return {PENDING: 'warning', CONFIRMED: 'danger', REJECTED: 'info', EXPIRED: 'info'}[s] || 'info';
         },

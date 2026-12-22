@@ -149,4 +149,27 @@
             return String(v);
         }
     };
+
+    // 方法目录：按游戏加载 GENERAL + GAME_SPECIFIC 方法，按 category 过滤
+    window.loadGameMethods = async function (gameCode, category, fallback) {
+        try {
+            const list = await window.http.get('/games/' + gameCode + '/methods', {skipError: true});
+            return (list || []).filter(m => !category || m.category === category);
+        } catch (e) {
+            return fallback || [];
+        }
+    };
+
+    window.methodLabel = function (m) {
+        if (!m) {
+            return '';
+        }
+        const scope = m.scope === 'GAME_SPECIFIC' ? ((m.gameCode || '') + ' 专属') : '通用';
+        const planned = m.status && m.status !== 'ACTIVE' ? '（计划中）' : '';
+        return '[' + scope + '] ' + (m.name || m.code) + planned;
+    };
+
+    window.methodDisabled = function (m) {
+        return !!(m && m.status && m.status !== 'ACTIVE');
+    };
 })();

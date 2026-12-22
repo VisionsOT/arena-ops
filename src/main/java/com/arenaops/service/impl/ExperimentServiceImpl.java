@@ -24,6 +24,7 @@ import com.arenaops.entity.MatchExperiment;
 import com.arenaops.entity.MatchExperimentMetric;
 import com.arenaops.entity.Player;
 import com.arenaops.entity.RiskTask;
+import com.arenaops.game.MethodRegistry;
 import com.arenaops.mapper.MatchExperimentMapper;
 import com.arenaops.mapper.PlayerMapper;
 import com.arenaops.mapper.RiskTaskMapper;
@@ -66,6 +67,7 @@ public class ExperimentServiceImpl implements ExperimentService {
     private final RiskFeatureLoader riskFeatureLoader;
     private final RiskModelSupport riskModelSupport;
     private final RiskTaskMapper riskTaskMapper;
+    private final MethodRegistry methodRegistry;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -102,6 +104,10 @@ public class ExperimentServiceImpl implements ExperimentService {
         String datasetVersion = dto.getDatasetVersion() != null && !dto.getDatasetVersion().isEmpty()
                 ? dto.getDatasetVersion()
                 : players.get(0).getDatasetVersion();
+
+        // 通用方法不限数据集；GAME_SPECIFIC 方法要求数据集 gameCode 与方法 gameCode 一致
+        methodRegistry.assertMethodAllowed(algorithm, datasetVersion);
+        methodRegistry.assertMethodAllowed(teamSplit, datasetVersion);
 
         List<Map<String, Object>> truths = playerMapper.findGroundTruth(datasetVersion);
         if (truths.isEmpty()) {

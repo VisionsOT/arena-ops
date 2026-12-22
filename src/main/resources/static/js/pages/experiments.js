@@ -13,19 +13,18 @@ window.ExperimentsPage = {
                 </div>
                 <el-form :inline="true" :model="form" class="filter-bar" style="margin-bottom:6px;">
                     <el-form-item label="算法">
-                        <el-select v-model="form.algorithm" style="width: 150px">
-                            <el-option label="ALL（四种全跑）" value="ALL"/>
-                            <el-option label="RANDOM" value="RANDOM"/>
-                            <el-option label="ELO" value="ELO"/>
-                            <el-option label="GLICKO" value="GLICKO"/>
-                            <el-option label="TRUESKILL" value="TRUESKILL"/>
-                            <el-option label="HYBRID" value="HYBRID"/>
+                        <el-select v-model="form.algorithm" style="width: 230px">
+                            <el-option label="ALL（全部通用算法）" value="ALL"/>
+                            <el-option v-for="m in matchingMethods" :key="m.code"
+                                       :label="methodLabel(m) + ' / ' + m.code" :value="m.code"
+                                       :disabled="methodDisabled(m)"/>
                         </el-select>
                     </el-form-item>
                     <el-form-item label="分队">
-                        <el-select v-model="form.teamSplit" style="width: 140px">
-                            <el-option label="枚举最优 ENUM_OPT" value="ENUM_OPT"/>
-                            <el-option label="蛇形 SNAKE" value="SNAKE"/>
+                        <el-select v-model="form.teamSplit" style="width: 230px">
+                            <el-option v-for="m in teamMethods" :key="m.code"
+                                       :label="methodLabel(m) + ' / ' + m.code" :value="m.code"
+                                       :disabled="methodDisabled(m)"/>
                         </el-select>
                     </el-form-item>
                     <el-form-item label="场次">
@@ -174,14 +173,40 @@ window.ExperimentsPage = {
         return {
             form: {algorithm: 'ALL', teamSplit: 'ENUM_OPT', matches: 20000, seed: 20260101,
                 epsilon: 0.1, force: false},
+            matchingMethods: [
+                {code: 'RANDOM', name: '随机匹配基线', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'ELO', name: 'ELO 最近邻匹配', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'GLICKO', name: 'Glicko 最近邻匹配', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'TRUESKILL', name: 'TrueSkill 最近邻匹配', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'HYBRID', name: 'ELO + ε-greedy 探索', scope: 'GENERAL', status: 'ACTIVE'}
+            ],
+            teamMethods: [
+                {code: 'ENUM_OPT', name: '枚举最优分队', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'SNAKE', name: '蛇形分队', scope: 'GENERAL', status: 'ACTIVE'},
+                {code: 'LOL_ROLE_BALANCE', name: '位置平衡分队', scope: 'GAME_SPECIFIC',
+                    gameCode: 'LOL', status: 'PLANNED'}
+            ],
             running: false, runRows: [],
             history: [], historyTotal: 0, page: 1, loadingHistory: false,
             selection: [], compareRows: [], charts: []
         };
     },
-    mounted() { this.loadHistory(); },
+    mounted() {
+        this.loadHistory();
+        this.loadMethods();
+    },
     beforeUnmount() { this.disposeCharts(); },
     methods: {
+        methodLabel: window.methodLabel,
+        methodDisabled: window.methodDisabled,
+        async loadMethods() {
+            const [matching, team] = await Promise.all([
+                window.loadGameMethods('LOL', 'MATCHING', this.matchingMethods),
+                window.loadGameMethods('LOL', 'TEAM_SPLIT', this.teamMethods)
+            ]);
+            this.matchingMethods = matching;
+            this.teamMethods = team;
+        },
         fmt(v) {
             if (v === null || v === undefined) return '-';
             return Number(v).toFixed(4);

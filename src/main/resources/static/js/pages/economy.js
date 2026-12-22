@@ -12,6 +12,12 @@ window.EconomyPage = {
                     </div>
                 </div>
                 <el-form :inline="true" :model="form" class="filter-bar" style="margin-bottom:6px;">
+                    <el-form-item label="方法">
+                        <el-select v-model="methodCode" style="width: 250px" disabled>
+                            <el-option v-for="m in methods" :key="m.code"
+                                       :label="methodLabel(m) + ' / ' + m.code" :value="m.code"/>
+                        </el-select>
+                    </el-form-item>
                     <el-form-item label="名称"><el-input v-model="form.name" style="width: 150px" placeholder="baseline / tuned"/></el-form-item>
                     <el-form-item label="天数"><el-input-number v-model="form.days" :min="1" :max="365" style="width: 110px"/></el-form-item>
                     <el-form-item label="次数"><el-input-number v-model="form.runs" :min="1" :max="5000" :step="100" style="width: 130px"/></el-form-item>
@@ -136,6 +142,8 @@ window.EconomyPage = {
     data() {
         return {
             form: {name: 'baseline', days: 30, runs: 1000, seed: 20260101, dropRate: 1.0, sinkScale: 1.0},
+            methodCode: 'ECONOMY_MC',
+            methods: [{code: 'ECONOMY_MC', name: '经济蒙特卡洛', scope: 'GENERAL', status: 'ACTIVE'}],
             running: false, loadingRuns: false, loadingConfig: false, submitting: false,
             runs: [], total: 0, page: 1, selection: [],
             compareRows: [], charts: [],
@@ -149,9 +157,14 @@ window.EconomyPage = {
     mounted() {
         this.loadRuns();
         this.loadConfigs();
+        this.loadMethods();
     },
     beforeUnmount() { this.disposeCharts(); },
     methods: {
+        methodLabel: window.methodLabel,
+        async loadMethods() {
+            this.methods = await window.loadGameMethods('LOL', 'ECONOMY', this.methods);
+        },
         fillPreset(name) {
             this.form.name = name;
             this.form.days = 30;
